@@ -3,6 +3,7 @@ message: "Please cite the preprint and identify the version of the Lean proof us
 type: software
 title: "Digit changes via modular convolution — Lean 4 formalization"
 version: "1"
+doi: "10.5281/zenodo.25400039"
 authors:
   - family-names: "Cai"
     given-names: "Enzhe"
@@ -15,5 +16,6 @@ preferred-citation:
     - family-names: "Cai"
       given-names: "Enzhe"
   year: 2026
-  notes: "Preprint, version 1, with Lean 4 formalization."
-  url: "https://github.com/caixianzhou/sqrt2-digit-changes/releases/tag/v1"
+  notes: "Preprint, version 1, with Lean 4 formalization. Zenodo all-versions DOI: 10.5281/zenodo.25400038."
+  doi: "10.5281/zenodo.25400039"
+  url: "https://doi.org/10.5281/zenodo.25400039"

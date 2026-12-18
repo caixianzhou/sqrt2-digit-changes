@@ -2,7 +2,9 @@
 
 **Enzhe Cai** · Independent Researcher · Preprint v1 · 18 December 2026
 
-[Read the paper](preprints/digit-changes/digit-changes.pdf) · [Inspect the theorem statements](lean/DigitChanges.lean) · [Reproduce the checks](lean/README.md) · [Cite the preprint](preprints/digit-changes/citation.bib)
+[Read the paper](preprints/digit-changes/digit-changes.pdf) · [Inspect the theorem statements](lean/DigitChanges.lean) · [Reproduce the checks](lean/README.md) · [Cite the preprint](preprints/digit-changes/citation.bib) · [Zenodo record](https://doi.org/10.5281/zenodo.25400039)
+
+Archived on Zenodo: version DOI [`10.5281/zenodo.25400039`](https://doi.org/10.5281/zenodo.25400039) (this version), all-versions DOI `10.5281/zenodo.25400038`.
 
 How often do consecutive digits of √2 change? For example, the digits in a run of nines are all nonzero, but no adjacent pair inside the run changes. This paper counts changes directly. It also compares digits separated by any fixed positive gap.
 
