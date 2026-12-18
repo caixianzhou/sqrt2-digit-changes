@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the preprint and identify the version of the Lean proof used."
+type: software
+title: "Digit changes via modular convolution — Lean 4 formalization"
+version: "1"
+authors:
+  - family-names: "Cai"
+    given-names: "Enzhe"
+    affiliation: "Independent Researcher"
+repository-code: "https://github.com/caixianzhou/sqrt2-digit-changes"
+preferred-citation:
+  type: unpublished
+  title: "Digit changes in the decimal expansion of √2 via modular convolution"
+  authors:
+    - family-names: "Cai"
+      given-names: "Enzhe"
+  year: 2026
+  notes: "Preprint, version 1, with Lean 4 formalization."
+  url: "https://github.com/caixianzhou/sqrt2-digit-changes/releases/tag/v1"

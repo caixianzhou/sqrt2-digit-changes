@@ -1,0 +1,11 @@
+.DS_Store
+**/.lake/
+__pycache__/
+*.pyc
+*.olean
+*.ilean
+*.aux
+*.out
+*.synctex.gz
+preprints/**/*.log
+!lean/verification/*.log
