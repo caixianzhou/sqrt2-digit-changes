@@ -1,0 +1,1252 @@
+% Standalone source. Compile twice with pdfLaTeX, or once with Tectonic.
+% The accompanying Lean development is compiled separately.
+\documentclass[11pt,reqno]{amsart}
+\usepackage[a4paper,textwidth=148mm,textheight=228mm,centering,headsep=15pt]{geometry}
+\usepackage{amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Digit changes in the decimal expansion of the square root of two via modular convolution},pdfauthor={Enzhe Cai},pdfkeywords={digit changes, quadratic irrationals, signed digits, modular convolution}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Fp}{\mathbf F_p}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\nbdc}{nbdc}
+\allowdisplaybreaks[1]
+\emergencystretch=1.3em
+\raggedbottom
+\begin{document}
+\title[Digit changes and modular convolution]{Digit changes in the decimal expansion of
+  \texorpdfstring{$\sqrt{2}$}{the square root of two}\\ via modular convolution}
+\author{Enzhe Cai}
+\address{Independent Researcher}
+\email{caixianzhou@gmail.com}
+\date{December 18, 2026}
+\subjclass[2020]{Primary 11A63, 11J68. Secondary 11B75, 05C70}
+\keywords{Digit changes, quadratic irrationals, signed digits, additive representations, convolution over finite fields}
+\begin{abstract}
+Let $a_i$ be the decimal digits of $\sqrt{2}$ after the decimal point.
+For each fixed positive integer $P$, we prove that at least a constant
+multiple of $(\log N)^{7/2}/(\log\log N)^{9/2}$ indices $i\le N$ satisfy
+$a_i\ne a_{i+P}$, for all sufficiently large $N$. We obtain this estimate
+for the support of every bounded signed integer expansion of a fixed
+positive integral multiple of $\sqrt{2}$. Two power identities yield a
+convolution equation and a dilation law over finite fields. A local
+argument forces many jumps at each scale. Its key step combines a
+decomposition of four-term sums with a polynomial identity on six
+vertices. Paths using four distinct primes then bound the overlap of the
+resulting sets of indices. The method also applies to real quadratic
+irrationals in every fixed integer base.
+The accompanying Lean~4 development proves the signed estimate
+and both digit-change corollaries.
+\end{abstract}
+\maketitle
+
+\section{Introduction and results}\label{sec:intro}
+
+Write $\sqrt{2}=1+\sum_{i\ge1}a_i10^{-i}$ with $0\le a_i\le9$. We
+study the number of failures of a fixed period $P$,
+\[
+ U_P(N)=\#\{1\le i\le N:a_i\ne a_{i+P}\}.
+\]
+For $P=1$ this counts the changes between consecutive digits. This count distinguishes isolated nonzero digits from long runs.
+A run of nines, for example, contributes one nonzero digit at every
+position but no changes in its interior. Passing to differences of digits makes this distinction
+an issue of cancellation in a signed expansion.
+
+Throughout, $N$ is a positive integer and $\log$ is the natural logarithm. Put
+\[
+             \Phi(N)=\frac{(\log N)^{7/2}}{(\log\log N)^{9/2}}
+             \qquad (N\ge 3).
+\]
+Constants in $\ll$ and $\gg$ are positive and absolute unless dependence
+is indicated. All assertions about sufficiently large $N$ allow the same
+parameter dependence as the corresponding bounds.
+
+\begin{theorem}\label{thm:main}
+Fix positive integers $u$ and $B$. For any sequence of integers
+$(d_i)_{i\ge0}$ satisfying
+\[
+ |d_i|\le B,\qquad \sum_{i\ge0}d_i10^{-i}=u\sqrt{2},
+\]
+we have, uniformly in the sequence,
+\begin{equation}\label{eq:goal}
+ D(N):=\#\{1\le i\le N:d_i\ne0\}\gg_{u,B}\Phi(N).
+\end{equation}
+\end{theorem}
+
+\begin{corollary}\label{cor:decimal}
+For every fixed positive integer $P$, we have
+$U_P(N)\gg_P\Phi(N)$ for all sufficiently large $N$.
+\end{corollary}
+\begin{proof}
+Take $u=10^P-1$. Shifting the decimal point of $\sqrt{2}$ by $P$
+places and subtracting the original expansion gives
+\[
+ (10^P-1)\sqrt{2}=\fl{10^P\sqrt{2}}-1
+             +\sum_{i\ge1}(a_{i+P}-a_i)10^{-i}.
+\]
+Its coefficients are bounded in terms of $P$, and its support at positive
+indices has the required size by Theorem~\ref{thm:main}.
+\end{proof}
+
+\subsection{Comparison with previous bounds}
+Let $\nbdc(n,\xi,b)$ count the indices $1\le j\le n$ at which the
+$j$th and $(j+1)$st fractional digits of $\xi$ in base $b$ differ.
+Following Bugeaud~\cite{Bu}, Bugeaud and Evertse
+\cite[Theorem~3.1]{BE} proved for every real algebraic irrational $\xi$
+and every integer $b\ge2$ that
+\begin{equation}\label{eq:BE}
+ \nbdc(n,\xi,b)\gg_{\xi,b}
+       \frac{(\log n)^{3/2}}{(\log\log n)^{1/2}} .
+\end{equation}
+Grouping the decimal digits of $\sqrt{2}$ in blocks of length $P$ gives
+\[
+ \nbdc(n,\sqrt{2},10^P)\le U_P(Pn)\le P\,\nbdc(n,\sqrt{2},10^P).
+\]
+Indeed, two different consecutive blocks differ in at least one and at
+most $P$ coordinates. For fixed $P$, the ratio of $\Phi(N)$ to the scale
+in \eqref{eq:BE} is $(\log N)^2/(\log\log N)^4$, which tends to infinity.
+
+The same comparison is available for the signed expansions in
+Theorem~\ref{thm:main}. Choose an integer $r\ge2$ with $B10^{-r}/9<10^{-2}$.
+If $d_i,\ldots,d_{i+r-1}$ vanish, then $10^{i-1}u\sqrt{2}$ is within
+$10^{-2}$ of an integer. Its fractional expansion begins with $00$ or
+$99$. Each change therefore requires some nonzero coefficient in the
+corresponding window, and
+$\nbdc(N-r+1,u\sqrt{2},10)\le rD(N)$.
+
+Support bounds for ordinary digits go back to Bailey, Borwein, Crandall
+and Pomerance~\cite{BBCP} in the binary case. In any integer base,
+Adamczewski and Faverjon~\cite[Th\'eor\`eme~1]{AF} obtain a lower bound of
+order $N^{1/d}$ for the number of nonzero digits of an algebraic
+irrational of degree $d$. Kaneko~\cite[Theorem~2.2]{K16} treats bounded
+nonnegative representations in Pisot and Salem bases. The coefficients
+in the proof of Corollary~\ref{cor:decimal} can have either sign.
+
+Stronger estimates for changes apply under additional arithmetic
+hypotheses. Kaneko's theorem~\cite[Theorem~2.1]{K12} requires a positive
+divisor of the leading coefficient of the minimal polynomial which does
+not divide its constant term times $(b-1)^d$. The polynomial $X^2-2$ is
+monic. For an integer base, any quadratic relation
+$A_2\xi^2+A_1\xi+A_0=0$ over $\Z$ for $\xi=\sqrt{2}$ satisfies
+$A_0=-2A_2$. Hence the divisibility $\pi\mid A_2$ in condition~(ii)
+of Kaneko and Kawashima~\cite[Theorem~2.1]{KK} contradicts their
+condition~(iii). For $\xi=u\sqrt{2}$ their support theorem
+\cite[Theorem~2.4]{KK} requires $B_0 b^n\notin\Z$ for all positive $n$,
+whereas its quadratic relation would give $B_0=-2u^2B_2\in\Z$.
+
+\subsection{Outline}
+The obstruction from signs occurs already in the square of a sparse
+series. To exploit cancellation, we compare its square with its $p$th
+power for primes $p\equiv3\pmod8$. The truncated identities hold exactly outside a small
+set of cutoffs. Modulo $p$ they give a constant convolution and
+a change of sign under dilation by $p$.
+
+The local estimate, Theorem~\ref{thm:local}, concerns a step function
+satisfying the dilation law exactly. It forces $\gg K^{3/2}$ jumps per
+multiplicative period at error $p^{-K}$. To see where $3/2$ enters,
+suppose a period contains $m<cK^{3/2}$ jumps. Induction at two lower
+precisions produces $\gg c^2K^4$ representations. Grouping them by
+$O(m^2)$ pairs leaves $\gg K$ distinct scales for a single pair. From
+these scales we construct a graph with $\gg K^2$ nonzero edges. The
+exceptional count for the four-vertex relations includes an
+$O(Km^2)$ term, bounded by $O(c^2K^4)$.
+
+Finally, with $H=\log N/\log\log N$, each of $\asymp H/\log\log N$
+primes produces $\gg H^{3/2}$ disjoint sequences of length $\gg H$ in
+the support. Four successive moves along sequences with distinct prime
+labels control their overlap. Section~\ref{sec:transfer} gives the extension to quadratic
+irrationals. These estimates do not imply normality.
+
+\subsection{Methodology and use of artificial intelligence}\label{sec:ai}
+The author selected the problem, directed the investigation of the
+signed expansion and the convolution method, and identified the
+estimates to be audited. OpenAI's Codex and its AI agents participated
+substantially in developing the mathematical arguments, including the
+scale estimates, the four-term decomposition, the six-vertex identity
+and the counting of paths. They also assisted with literature searches,
+proof audits, the Lean implementation and the preparation and revision
+of the English text. The manuscript preparation and the parallel checks
+for this version used GPT-6 in Codex. AI agents also wrote and tested
+the Lean proofs of the main theorem and its corollaries. The final
+section describes the scope of these checks and the differences between
+the two proofs. Responsibility for the manuscript and its references
+rests with the author.
+
+
+\section{Two power identities and their exceptional sets}\label{sec:powers}
+
+We give the argument with $10$ replaced by an integer $b\ge2$ and
+$2$ under the radical replaced by a squarefree integer $\Delta>1$.
+This will also give Corollary~\ref{cor:quadratic}. Fix $b,\Delta,u,B$
+and suppose
+\[
+ \xi=u\sqrt{\Delta}=\sum_{i\ge0} d_i b^{-i},\qquad
+ d_i\in\Z,\quad |d_i|\le B.
+\]
+Write $A_0=\Delta u^2$, $S_i=d_i b^{-i}$, and set
+\begin{equation}\label{eq:global}
+ R=\log N,\qquad L=\log R,\qquad H=R/L,\qquad
+ E=\{1\le i\le N:d_i\ne0\}.
+\end{equation}
+Our goal in this setting is $D(N)=|E|\gg_{b,\Delta,u,B}\Phi(N)$.
+For the rest of this section assume $D(N)\le R^4$, since larger
+supports already satisfy the bound. Throughout the global argument
+$N$ is sufficiently large in terms of $b,\Delta,u,B$, uniformly in
+the expansion and the selected primes. In this section implied
+constants may depend on these four parameters.
+
+\subsection{The primes}
+Put $Y=H/100$. For the decimal problem we take the primes $p\equiv
+3\pmod 8$ in $[Y/2,Y]$. For general $\Delta$ we use one reduced residue
+class modulo
+\[
+ q_0=8\prod_{\substack{\ell\mid\Delta\\ \ell\ \mathrm{odd\ prime}}}\ell
+\]
+on which the Legendre symbol $(\Delta/p)$ equals $-1$. For $\Delta=2$
+the preceding choice works by the supplement to quadratic reciprocity.
+Otherwise take the class $1$ modulo $8$, a nonzero nonsquare modulo
+one odd prime divisor of $\Delta$, and $1$ modulo every other odd prime
+divisor. The Chinese remainder theorem and quadratic reciprocity give
+the assertion. Denote this set of primes in $[Y/2,Y]$ by $\cP$. By the
+prime number theorem for a fixed arithmetic progression
+\cite{Dav},
+\begin{equation}\label{eq:primes}
+ \Pi:=|\cP|\sim\frac{Y}{2\varphi(q_0)\log Y}
+                  \asymp_\Delta \frac{R}{L^2}.
+\end{equation}
+We can assume $5\le p\le R$ and $p\nmid b A_0$ for every $p\in\cP$.
+Then $A_0^{(p-1)/2}\equiv-1\pmod p$.
+
+\subsection{Integer truncation errors}
+For $r\in\{2,p\}$ and $0\le n\le N$ define
+\[
+ T_{r,n}=\sum_{\substack{i_1,\ldots,i_r\ge0\\ i_1+\cdots+i_r\le n}}
+                      S_{i_1}\cdots S_{i_r},\qquad
+ V_{2,n}=A_0,\qquad V_{p,n}=A_0^{(p-1)/2}\sum_{i=0}^n S_i .
+\]
+The errors $C_{r,n}=b^n(T_{r,n}-V_{r,n})$ are integers. The
+corresponding untruncated expressions agree since $\xi^2=A_0$.
+
+\begin{lemma}\label{lem:tails}
+There is a constant $C=C(b,\Delta,u,B)$ such that for every $p\in\cP$
+and $r\in\{2,p\}$,
+\[
+ \sum_{n=0}^N |C_{r,n}|\le [C(1+D(N))]^r\le N^{0.05}
+\]
+for all sufficiently large $N$.
+\end{lemma}
+\begin{proof}
+Subtract the untruncated identity and sum the absolute contributions of
+the omitted terms. All the series are absolutely convergent. An ordered
+$r$-tuple of total index $s$ contributes with weight
+$\sum_{0\le n\le N,\,n<s} b^{n-s}<1/(b-1)$. Among tuples with every
+index at most $N$ there are at most $(1+D(N))^r$ nonzero terms, each
+with coefficient of absolute value at most $B^r$.
+
+If some index is greater than $N$, choose one such coordinate in at
+most $r$ ways. The remaining coordinates can be summed without
+restriction. Their contribution together with that of the chosen
+coordinate is at most
+\[
+ rB^r\left(\frac{b}{b-1}\right)^{r-1}
+      \sum_{n=0}^N b^n\sum_{i>N}b^{-i}
+ = rB^r\left(\frac{b}{b-1}\right)^{r-1}
+                    \frac{b-b^{-N}}{(b-1)^2}.
+\]
+The right side of the $p$th power identity has a tail bounded in the
+same sum by
+$A_0^{(p-1)/2}B(D(N)/(b-1)+b/(b-1)^2)$.
+These bounds give the first inequality, absorbing $r\le2^r$ into the
+constant to the power $r$. Since $r\le R/(100L)$, the logarithm of
+the bound is at most $(0.04+o(1))R$. This proves the last inequality.
+\end{proof}
+
+\subsection{Convolution of step functions}
+For a right-continuous step function $F$ over $\Fp$, zero on the
+negative half-line and with finitely many jumps on bounded intervals,
+write $\partial F(x)=F(x)-F(x-)$, including a possible jump at $0$.
+For two such functions define
+\begin{equation}\label{eq:star}
+ (F\star G)(t)=\sum_{x+y\le t}\partial F(x)\partial G(y)
+              =\sum_{x\le t}\partial F(x)G(t-x).
+\end{equation}
+Sums run over jumps. We use $J_M(F)$ for the number of jumps on
+$[0,M]$ and $d_M(F,G)$ for the Lebesgue measure of their disagreement
+there. For a function given only on $(0,M]$ the value at zero is
+irrelevant to $d_M$. Write $\mathbf a$ for the function with value $a$
+on $[0,\infty)$ and zero elsewhere. Bilinearity and commutativity give
+\begin{equation}\label{eq:lip}
+ d_M(F\star F,G\star G)\le (J_M(F)+J_M(G))d_M(F,G).
+\end{equation}
+Indeed, $(F+G)\star(F-G)$ vanishes outside a union of at most
+$J_M(F)+J_M(G)$ translates of the disagreement set, when restricted
+to $[0,M]$.
+
+\begin{proposition}\label{prop:mod}
+For every $p\in\cP$ there is a step function $f_p$ as above, with all
+jumps in $\{0\}\cup E$, and an $a_p\in\Fp^\times$, such that
+\begin{equation}\label{eq:two}
+        f_p(pt)=-f_p(t),\qquad (f_p\star f_p)(t)=a_p
+\end{equation}
+on $[0,N^{0.8}]$, each equality with an exceptional set of measure at
+most $N^{0.05}$.
+\end{proposition}
+\begin{proof}
+Take $f_p(t)=\sum_{0\le i\le\min(t,N)}S_i\bmod p$ and $a_p=A_0\bmod p$.
+Reduction is defined since $p\nmid b$. By integrality and
+Lemma~\ref{lem:tails}, each identity $T_{r,n}=V_{r,n}$ fails at most
+$N^{0.05}$ times. For $r=2$ it gives the convolution equality on
+$[n,n+1)$. For $r=p$ rotate the $p$ indices cyclically. Every orbit of
+a nonconstant tuple has size $p$ and contributes zero in $\Fp$.
+The constant tuples give $\sum_{i\le n/p}S_i^p=f_p(\fl{n/p})$
+in the field. The right side reduces to $-f_p(n)$. With $n=\fl{pt}$
+we have $\fl{n/p}=\fl{t}$, and $n\le N$ throughout the stated range
+for large $N$. The exceptional measure for dilation is thus at most
+$N^{0.05}/p$, and for convolution at most $N^{0.05}$.
+\end{proof}
+
+
+\section{A local jump estimate}\label{sec:local}
+
+In Sections~\ref{sec:local}--\ref{sec:finish}, $p$ is any prime at
+least $5$, $a\in\Fp^\times$ is fixed, $M=10p^2$, and all estimates
+are uniform in $p$ and $a$. The factor
+$10$ in $M$ is an absolute constant. Let $G:(0,\infty)\to\Fp$ be a
+right-continuous step function with finitely many jumps on each compact
+subinterval of $(0,\infty)$ and
+\begin{equation}\label{eq:anti}
+                         G(pt)=-G(t) \qquad(t>0).
+\end{equation}
+Dilation by $p$ permutes the jump set and reverses the jump amplitudes.
+Every orbit of jumps meets each $[A,pA)$, $A>0$, exactly once. Denote
+the common number of jumps in such an interval by $m=m(G)$. For an
+integer $K\ge1$ define $G^{[K]}$ to agree with $G$ on $[p^{-2K},\infty)$
+and to vanish elsewhere. Only truncated functions enter the convolution.
+
+\begin{theorem}\label{thm:local}
+There exists an absolute constant $c>0$ with the following property.
+If $a\in\Fp^\times$ and
+\begin{equation}\label{eq:local}
+       d_M(G^{[K]}\star G^{[K]},\mathbf a)\le p^{-K},
+\end{equation}
+then $m\ge c K^{3/2}$.
+\end{theorem}
+
+We prove the theorem by strong induction. First we decrease the
+precision in \eqref{eq:local} while preserving information about the
+locations of jumps. In a finite list of jumps, a \emph{cluster at
+threshold $\lambda$} is a maximal consecutive group in which successive
+gaps are at most $\lambda$. Its weight is the sum of the jump amplitudes
+in $\Fp$. We call the cluster active if this weight is nonzero.
+
+\begin{lemma}[Decreasing the precision]\label{lem:coarse}
+Assume \eqref{eq:local} and $m\le K^5$. For $K$ sufficiently large
+there is an $A\in[1,2]$ such that $A$ and $pA$ have distance at least
+$\rho=1/(100(m+1))$ from every jump. The same $A$ works for all integers
+\begin{equation}\label{eq:krange}
+                  30\log_p K+20\le k\le K/16 .
+\end{equation}
+Let $b(k)$ count the active clusters in $[A,pA)$ at threshold $p^{-k}$,
+and put $k'=\fl{k/2}$. There exists $G_k$ satisfying \eqref{eq:anti}
+with $m(G_k)=b(k)$ and
+\[
+        d_M(G_k^{[k']}\star G_k^{[k']},\mathbf a)\le p^{-k'} .
+\]
+\end{lemma}
+\begin{proof}
+If $m=0$, \eqref{eq:anti} forces the constant function $G$ to be zero,
+contradicting \eqref{eq:local}. Thus $m\ge1$. The interval $[1/3,3p]$
+is covered by four consecutive fundamental intervals starting at $1/3$,
+so it contains at most $4m$ jumps. Their $\rho$-neighbourhoods have
+total length at most $8m\rho<1$. Choose $A$ outside these neighbourhoods
+in $[1,2]$. Other jumps are farther away. Scaling shows that $pA$ is
+at distance at least $p\rho$ from every jump.
+
+Set $\lambda=p^{-k}$. Then
+$m\lambda/\rho\le200K^{-20}p^{-20}$. Keep the value $G(A)$ and move the
+entire weight of each cluster to its first point. Extend from $[A,pA)$
+by \eqref{eq:anti} to get $G_k$. The values near both endpoints are
+unchanged, so no jump is introduced at the joins. This gives the
+asserted jump count. The sum of the spans of the clusters is at most
+$m\lambda$, and the change is confined to those spans in $[A,pA)$.
+Since
+\[
+         \sum_{\{j\in\Z:Ap^j\le M\}}p^j
+                  \le M/(1-p^{-1})\le20p^2 ,
+\]
+scaling and then changing the cutoff gives
+\[
+ d_M(G^{[K]},G_k^{[k']})\le 20p^2m p^{-k}+p^{-2k'} .
+\]
+Each truncated function has at most $(2K+5)m+1$ jumps in $[0,M]$,
+including the possible cutoff jump, since $M<p^4$. By
+\eqref{eq:lip}, the error for the new square is at most
+\begin{equation}\label{eq:prec}
+       p^{-K}+16Km(20p^2m p^{-k}+p^{-2k'}).
+\end{equation}
+Divide by $p^{-k'}$. Using $k'\le K/32$, $k-k'\ge k/2$ and
+$k'\ge k/2-1$, the quotient is at most
+\begin{align*}
+  p^{-K+k'}+320Km^2p^{2-k+k'}+16Km p^{-k'}
+  &\le 5^{-31K/32}+320K^{-4}p^{-8}+16K^{-9}p^{-9}.
+\end{align*}
+This tends uniformly to zero. In particular $b(k)>0$ by the same
+constant-function argument.
+\end{proof}
+
+\subsection{Representatives and additional representations}
+Take two integers $k_2\le k_1$ in \eqref{eq:krange}, with the same $A$
+as in Lemma~\ref{lem:coarse}. Write $b_i=b(k_i)$, $\lambda_i=p^{-k_i}$
+and $F=G^{[K]}$. Choose a representative $x$ in each active
+$\lambda_1$-cluster as follows. As the threshold decreases the cluster
+splits only finitely often. At every split retain an active child, which
+exists by additivity of weights. The final singleton belongs to an
+active cluster at every smaller positive threshold. Representatives are
+original jumps at pairwise distances greater than $\lambda_1$.
+
+\begin{lemma}\label{lem:extra}
+Under the hypotheses of Lemma~\ref{lem:coarse}, for all but at most
+$44mk_2$ pairs $(x,r)$ with $x$ a representative and
+$r\in\Z\cap[K/8,K/4]$, the following holds. For each active
+$\lambda_2$-cluster with first and last points $u_1,v_1$, set
+\[
+   w=p^{-r},\qquad \delta_r=w\lambda_2,\qquad
+   I^*=[x+wu_1-\delta_r/3,\ x+wv_1+\delta_r/3].
+\]
+There are jumps $s,t$ of $G$, both above the cutoff of $F$, satisfying
+\begin{equation}\label{eq:extra}
+ \begin{gathered}
+ s\ge t,\qquad s+t\in I^*,\qquad 1/3\le s\le3p,\\
+ \tfrac12 p^{-r}\le s+t-x\le 3p^{1-r},\qquad
+              0<x-s\le t\le 2(x-s).
+ \end{gathered}
+\end{equation}
+For fixed $x,r$, the intervals $I^*$ are pairwise disjoint.
+\end{lemma}
+
+\begin{proof}
+Exclude $(x,r)$ if some jump $z$ of $G$ satisfies
+\begin{equation}\label{eq:near}
+                 \delta_r/20\le |z-x|\le 20p w .
+\end{equation}
+Since $20p^{1-K/8}=o(\lambda_1)$ uniformly, a jump can affect at most
+one representative even as $r$ varies. The relevant $z$ lie in
+$[1/3,3p]$. For fixed $z\ne x$ the possible $r$ are in an interval
+of length $k_2+\log_p(400p)$, hence there are at most $k_2+10$ of
+them. Thus at most $4m(k_2+10)\le44mk_2$ pairs are excluded.
+
+Fix a remaining pair. The jumps at distance less than $\delta_r/20$
+from $x$ form precisely the cluster of $x$ at threshold $\delta_r/10$.
+They lie in $[A,pA)$, since $\lambda_2=o(\rho)$, and all other jumps
+are at distance greater than $20pw$ from $x$. This cluster is active
+by the representative property since $\delta_r/10<\lambda_1$.
+
+The intervals $I^*$ lie in $(0,M)$ and are disjoint because the gaps
+between clusters exceed $\lambda_2$. Pair the small cluster of $x$
+with the jumps of the chosen cluster scaled by $w$. The two groups
+are disjoint and lie above $p^{-2K}$, since $w\le p^{-K/8}$,
+$w\ge p^{-K/4}$ and $1\le A\le2$. The sums lie in
+\[
+      [x+wu_1-\delta_r/20,\ x+wv_1+\delta_r/20].
+\]
+In $F\star F$ their total jump, counting both orders, is $2(-1)^r$
+times the product of the two original cluster weights, hence nonzero.
+
+Conversely, suppose two jumps of $F$ sum into $I^*$, with the larger
+jump location in the small cluster of $x$. The smaller location divided
+by $w$ lies in
+$[u_1-\lambda_2/2,v_1+\lambda_2/2]\subset[A,pA)$. In particular the
+smaller location is at least $w/2>p^{-2K}$. By dilation and the gap
+condition it comes from the chosen cluster. This accounts for all such
+pairs, including when $u_1=v_1$.
+
+If there were no further representation in $I^*$, the convolution
+would have different constant values on two end intervals of lengths
+at least $\delta_r/4$. Both lengths exceed $p^{-K}$, since
+$r+k_2\le5K/16$. This contradicts \eqref{eq:local}. Choose an additional
+pair $s\ge t$ in $F$ with $s+t\in I^*$. Then
+$w/2\le s+t-x\le3pw$, giving $1/3\le s\le3p$. Thus $s$ is an
+original jump, and by \eqref{eq:near} and the converse just proved,
+$|s-x|>20pw$. Positivity of $t$ forces $s<x$. Now
+$t=x-s+(s+t-x)$ has the bounds in \eqref{eq:extra} and is also above
+the cutoff.
+\end{proof}
+
+
+\section{From the induction hypothesis to a weighted graph}\label{sec:graph}
+
+We now work under the induction hypothesis of Theorem~\ref{thm:local}
+at every positive integer less than $K$. We assume \eqref{eq:local}
+and, for a constant $0<c\le1$ to be fixed in Section~\ref{sec:finish},
+suppose that
+\begin{equation}\label{eq:contra}
+                           m<cK^{3/2}.
+\end{equation}
+Every lower threshold on $K$ before the choice of $c$ will be
+independent of $c$. Fix the constants in the order
+\[
+ c_1=3000^{-3/2},\qquad
+ 0<\delta<\min(1/1000,c_1/900),\qquad c_2=(\delta/3)^{3/2}.
+\]
+Put $k_1=\fl{K/1000}$ and $k_2=\fl{\delta K}$. Both lie in
+\eqref{eq:krange} for all large $K$, using $\log_p K\le\log_5 K$.
+Then $\fl{k_1/2}\ge K/3000$ and $\fl{k_2/2}\ge\delta K/3$.
+Lemma~\ref{lem:coarse} makes the induction hypothesis applicable to
+both new functions, with the same nonzero $a$. Consequently
+\begin{equation}\label{eq:bi}
+              b_1\ge cc_1 K^{3/2},\qquad b_2\ge cc_2 K^{3/2}.
+\end{equation}
+
+\begin{lemma}\label{lem:manyq}
+There are jumps $U,V$ of $G$ in $[1/3,3p]$ and $[A,pA)$ respectively,
+and a set $\cQ$ of integers in $[10,k_1+4]$ of size at least $c_3K$,
+where $c_3=c_1c_2/720$, with the following property. For every $q\in\cQ$
+there is a representative $x_q$ from Section~\ref{sec:local} such that
+\begin{equation}\label{eq:q}
+                |x_q-U-p^{-q}V|\le3p^{1-K/8}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+There are at least $K/9$ possible integers $r$ for large $K$. By
+Lemma~\ref{lem:extra}, \eqref{eq:contra} and \eqref{eq:bi}, at least
+\[
+       Kb_1/9-50mk_2\ge cc_1K^{5/2}/18
+\]
+pairs $(x,r)$ remain. For every remaining pair and every active
+cluster at threshold $\lambda_2$, choose one additional representation. This gives at least
+$c^2c_1c_2 K^4/18$ triples consisting of a representative, an exponent
+$r$ and a cluster.
+
+Write the smaller summand uniquely as $t=p^{-q}v$ with $q\in\Z$ and
+$v$ a jump in $[A,pA)$. Given $s,v,q$, the bound
+$|s+p^{-q}v-x|\le3p^{1-K/8}=o(\lambda_1)$ determines at most one
+representative. The lower and upper bounds on $s+t-x$ in
+\eqref{eq:extra} allow at most $2+\log_p(6p)\le5$ integers $r$.
+For fixed $x,r$ the sum $s+t$ lies in at most one interval $I^*$,
+which determines the cluster. Thus each $s,v,q$
+accounts for at most five triples.
+
+There are at most $4m^2$ choices of $(s,v)$. Since $p^{-q}v\le4p$
+and $v\ge1$, we have $q\ge-1$. At most eleven integers $q<10$ can
+occur. For $q>k_1+4$ the inequality $0<x-s\le2p^{1-q}<\lambda_1/3$
+determines at most one $x$ given $s$. Now $p^{-q}v\in[x-s,2(x-s)]$
+allows at most one such $q$ for fixed $s,v$. The loss at the two ends
+is at most $4m^2(11+1)5=240m^2$. For $K\ge8640/(c_1c_2)$ this costs
+at most half the triples. Dividing the remaining lower bound by
+$5\cdot4m^2\le20c^2K^3$ gives the asserted cardinality for one pair
+$(U,V)$. In particular $c_3$ is independent of $c$.
+\end{proof}
+
+\subsection{Two separated families}
+Fix an integer $\ell$ so large that $61/\ell<c_3/4$.
+Among $1\le q\le K$, at most $61(K/\ell+1)$ lie within cyclic distance
+$30$ of $0$ modulo $\ell$. For large $K$ this is less than $c_3K/2$.
+Some residue $r_0$ therefore satisfies
+\[
+ 30<r_0<\ell-30,\qquad
+ \cQ'=\{q\in\cQ:q\equiv r_0\pmod\ell\},\qquad
+ |\cQ'|\ge c_3K/(2\ell).
+\]
+We take as vertices two families of labelled numbers, called atoms.
+\begin{align*}
+ X_i&=Up^{-i} &&(0\le i\le k_1,\ i\equiv0\pmod\ell),\\
+ Y_j&=Vp^{-j} &&(0\le j\le 2k_1+4,\ j\equiv r_0\pmod\ell).
+\end{align*}
+Their total number $n$ is at most $3k_1+6\le K$. Draw a candidate edge
+from $X_i$ to $Y_{i+q}$ for every allowed $i$ and every $q\in\cQ'$.
+The endpoints recover $i,q$. Since there are at least $K/(1000\ell)$
+choices of $i$, the number of these distinct edges is at least
+\begin{equation}\label{eq:gamma}
+               2\gamma K^2,\qquad \gamma=\frac{c_3}{4000\ell^2}.
+\end{equation}
+
+For a subset $A'$ of the vertices, let $\sigma(A')$ be the sum of their
+values. We record a separation estimate in a form that also applies
+to shifted atoms. A shift adds a nonnegative multiple of $\ell$ to
+an atom's exponent, leaving its factor $U$ or $V$ unchanged.
+
+\begin{lemma}\label{lem:sep}
+Distinct subsets of at most four vertices have sums separated by more
+than $10p^{-0.004K}$. In a signed sum of at most $24$ shifted atoms
+with exponents at most $0.015K$, absolute value below $p^{-0.02K}$
+implies cancellation at every exponent and within each family.
+\end{lemma}
+\begin{proof}
+Exponents in the two families retain their distinct residue classes.
+After terms of the same exponent are collected, different exponents
+are separated by at least $30$. If the first surviving exponent is $j$,
+the absolute value of the sum is at least
+\[
+               p^{-j}(1/3-72p^{-29})\ge p^{-j}/4,
+\]
+since $1/3\le U,V\le3p$. This proves the second assertion. For the
+first, take the difference of the two subset sums. Some term survives
+and $j\le2k_1+4$, giving the stated stronger separation for large $K$.
+\end{proof}
+
+\subsection{A common precision}
+For each integer $h\in[0.09K,0.105K]$ put $\eta=p^{-h}$.
+Call a pair $\{i,j\}$ of distinct vertices bad if a jump $s$ of
+$F=G^{[K]}$ satisfies
+\begin{equation}\label{eq:bad}
+        \eta/1000\le |s-\sigma(\{i,j\})|\le1000\eta.
+\end{equation}
+Here and below $i,j$ may label any vertices, including two in the same
+family. All the indicated neighbourhoods lie in $(0,M)$ by
+Lemma~\ref{lem:sep} and the bound $U,V\le3p$.
+
+\begin{lemma}\label{lem:edges}
+One can fix $h$ so that the set $\cB$ of bad pairs has size at most
+$2000m$. For each remaining pair define
+\[
+ w_{ij}=\sum_{|s-\sigma(\{i,j\})|<\eta/1000}\partial F(s).
+\]
+Every candidate edge outside $\cB$ has nonzero weight. For all
+sufficiently large $K$ these edges number at least $\gamma K^2$.
+\end{lemma}
+\begin{proof}
+There are at most $(2K+5)m+1\le3Km$ jumps of $F$ on $[0,M]$. By
+Lemma~\ref{lem:sep}, even over the full range of $h$ a jump can
+trigger \eqref{eq:bad} for at most one pair. A nonzero distance
+restricts $h$ to an interval of length $6\log_p10<9$ and a zero
+distance never triggers \eqref{eq:bad}. There are at least $0.014K$
+admissible integers $h$ for large $K$. Averaging gives
+$|\cB|\le27Km/(0.014K)\le2000m$. Fix this $h$ for all that follows.
+
+For a good candidate edge $(X_i,Y_{i+q})$ the jump $p^{-i}x_q$
+lies within $\eta/10000$ of its sum by \eqref{eq:q}, since
+$3p^{1-K/8}=o(\eta)$. It lies above the cutoff. The jumps at distance
+less than $\eta/1000$ from the sum form a single complete cluster at
+threshold $\eta/100$. Indeed their diameter is smaller than that
+threshold and \eqref{eq:bad} leaves a gap on either side.
+Multiplication by $p^i$ takes this cluster into $[A,pA)$ and gives the
+full cluster of $x_q$ at threshold $p^i\eta/100$. To see this at the
+boundaries, $x_q$ has distance at least $\rho$ from the endpoints,
+$1001p^i\eta=o(\rho)$, and the neighbourhood before multiplication is
+entirely above $p^{-2K}$. The new threshold is smaller than
+$\lambda_1$. By the choice of representative the weight is nonzero,
+and dilation changes it only by a sign. Finally
+$2000m\le\gamma K^2$ once $2000/\sqrt K\le\gamma$, by
+\eqref{eq:contra}. Apply \eqref{eq:gamma}.
+\end{proof}
+
+
+\section{Four-term sums and their pairings}\label{sec:four}
+
+For a four-element set whose six pairs are good, define the sum of
+the three products on complementary pairs by
+\begin{equation}\label{eq:haf}
+        H_{ijkl}=w_{ij}w_{kl}+w_{ik}w_{jl}+w_{il}w_{jk}.
+\end{equation}
+We prove that this sum vanishes outside two explicitly bounded
+exceptional families. The main issue is that a sum of two
+jumps can be close to a four-term sum without an evident pairing.
+We first prove an elementary fact about polynomials that will identify
+the possible decompositions.
+
+\begin{lemma}[Splitting a moving sum]\label{lem:split}
+Let $I\subset\{0,\ldots,d\}$ contain $0$ and $d$, with $|I|\ge40$.
+For each $u\in I$ let $V_u\in\Z[Z]^2$ have exactly four nonzero
+coefficients, all equal to $1$, counting a position as a coordinate
+and an exponent. Assume
+\begin{equation}\label{eq:poly}
+            (1-Z^d)(V_0-V_u)=(1-Z^u)(V_0-V_d)
+                       \quad (u\in I).
+\end{equation}
+There exist $P_0,Q\in\Z[Z]^2$ with $V_u=P_0+Z^u Q$ for $u\in I$.
+All nonzero coefficients of $P_0,Q$ equal $1$, and the two summands
+have disjoint supports at every such $u$.
+\end{lemma}
+
+\begin{proof}
+Reduce $V_0-V_d$ modulo $Z^d-1$ in each coordinate. By
+\eqref{eq:poly} the resulting vector is invariant under cyclic shifts
+by all $u\in I$. These shifts have at least $|I|-1\ge39$ distinct
+residues. A nonzero coefficient would therefore give at least $39$
+nonzero positions, although reduction of the difference leaves at
+most eight. It follows that
+\[
+         Q=(V_0-V_d)/(1-Z^d)\in\Z[Z]^2,\qquad P_0=V_0-Q .
+\]
+Back in $\Z[Z]$, cancel $1-Z^d$ in each coordinate of
+\eqref{eq:poly} to obtain the stated decomposition.
+
+Order the support of $Q$ by increasing exponent, breaking ties by
+coordinate. If there are at least five positions, consider the first
+five. The $j$th of them can belong to $\supp(Z^uQ)$ for at most $j$
+nonnegative shifts $u$, since its preimage must be in the same
+coordinate with exponent no larger. As $1+\cdots+5=15<40$, some
+$u\in I$ avoids all five. The two supports have equal size, so their
+symmetric difference has at least ten positions. This contradicts
+$Q-Z^uQ=V_0-V_u$.
+
+Thus $|\supp Q|\le4$ and $|\supp P_0|\le8$. Each pair of positions
+of $P_0,Q$ can give an intersection for at most one shift. There are
+at most $32$ such shifts, so one $u\in I$ has disjoint supports. Using
+$V_u$ at that shift shows that all nonzero coefficients are $1$ and
+there are four in total. An intersection for any other $u\in I$ would
+give a coefficient $2$.
+\end{proof}
+
+\begin{proposition}\label{prop:pair}
+With the vertices and precision of Section~\ref{sec:graph}, there
+are families $\cD_0,\cD_1$ of four-element sets with
+\begin{equation}\label{eq:exc}
+             |\cD_0|\le6K^2m,\qquad |\cD_1|\le39Km^2\ell
+\end{equation}
+such that every four-element set outside their union whose six pairs
+are good satisfies $H_{ijkl}=0$.
+\end{proposition}
+
+\begin{proof}
+Let $A'$ be any four-element set and $T=\sigma(A')$. First put $A'$
+in $\cD_0$ if $T$ lies within $p^{-0.004K}$ of a jump of $F$, or if
+a three-element subset of $A'$ has sum within $100\eta$ of a jump.
+All relevant jumps lie in $[0,M]$. By Lemma~\ref{lem:sep}, each jump
+is close to at most one sum of each type, and a triple extends to at
+most $n$ four-element sets. Hence
+$|\cD_0|\le3Km(1+n)\le6K^2m$.
+
+\smallskip
+\noindent\emph{Grouping representations.}
+For each $A'\notin\cD_0$ consider all pairs of jumps $s\ge t$ of $F$
+such that
+\begin{equation}\label{eq:rep}
+                             |s+t-T|\le10\eta .
+\end{equation}
+Then $s\le12p+10\eta$ and $t>p^{-0.004K}-10\eta$. In particular
+both are genuine jumps of $G$. Write uniquely
+\[
+   s=p^{-\alpha}S,\qquad t=p^{-\beta}S',\qquad 1\le S,S'<p .
+\]
+Here $S,S'$ are jumps of $G$ in $[1,p)$ and
+$-5\le\alpha\le\beta\le0.005K$ for large $K$. For example $\beta>0.005K$
+would imply $t<p^{1-0.005K}$, contradicting its lower bound.
+
+Put $v=\beta-\alpha$. Group all representations by the four data
+$(S,S',\alpha,v\bmod\ell)$. For fixed data and fixed $v$, the two jumps
+are determined, and Lemma~\ref{lem:sep} gives at most one $A'$.
+There are at most $m^2K\ell$ groups. Call a group short if fewer than
+$40$ different $v$ occur. Let $\cD_1$ consist of all sets represented
+in at least one short group. Then $|\cD_1|\le39Km^2\ell$.
+We classify all groups once. When analyzing a long group we keep every
+one of its original representations, even if its set also occurs in a
+short group.
+
+\smallskip
+\noindent\emph{From real numbers to polynomials.}
+Fix a long group and let $v_0$ be its least $v$. The integers
+$u=(v-v_0)/\ell$ form a set $I$ with minimum $0$, maximum $d$ and
+$|I|\ge40$. With $z=p^{-\ell}$ and $t_0=p^{-\alpha-v_0}S'$, its sums
+$T_u$ satisfy
+\begin{equation}\label{eq:long}
+          T_u=s+z^u t_0+\epsilon_u,\qquad |\epsilon_u|\le10\eta.
+\end{equation}
+Represent $X_i$ by $(Z^{i/\ell},0)$ and $Y_j$ by
+$(0,Z^{(j-r_0)/\ell})$. Write $V_u$ for the sum of the four associated
+vectors. Each has four coefficients $1$. For the fixed jumps $U,V$ set
+\[
+             \mathcal E(W_1,W_2)=U W_1(z)+Vp^{-r_0}W_2(z).
+\]
+Then $\mathcal E(V_u)=T_u$.
+
+On subtracting \eqref{eq:long} from its value at $0$ and eliminating
+$t_0$ using $u=d$, we obtain
+\[
+       |(1-z^d)(T_0-T_u)-(1-z^u)(T_0-T_d)|\le40\eta.
+\]
+Expand the corresponding polynomial
+difference in \eqref{eq:poly}. The unshifted occurrences of $V_0$
+cancel, leaving at most $24$ signed atoms. Each added shift is one of
+$0,u\ell,d\ell$ and every resulting exponent is at most
+\[
+           2k_1+4+0.005K+5<0.015K ,
+\]
+since $d\ell$ is the difference between two admissible values of $\beta$.
+As $40\eta<p^{-0.02K}$, Lemma~\ref{lem:sep} forces exact cancellation
+at each exponent in each family. This proves \eqref{eq:poly} over the
+integers.
+
+\smallskip
+\noindent\emph{Recovering the two pairs.}
+Apply Lemma~\ref{lem:split} and put $s_*=\mathcal E(P_0)$,
+$t_*=\mathcal E(Q)$. Since $T_u=s_*+z^ut_*$, the two instances
+$u=0,d$ of \eqref{eq:long} imply
+\[
+   |t_0-t_*|\le\frac{20\eta}{1-z^d}\le25\eta,\qquad
+   |s-s_*|\le35\eta .
+\]
+Thus for each representation the two jumps are within $35\eta$ of
+the two corresponding subset sums, since $z^u\le1$. Neither subset
+is empty by the lower bound for $t$. A split of sizes $1$ and $3$
+would have placed the set in $\cD_0$. The two subsets therefore both
+have size two. This proves the required pairing for every representation
+of any set outside $\cD_0\cup\cD_1$.
+
+\smallskip
+\noindent\emph{The jump of the convolution.}
+Suppose now that all six pairs are good. By \eqref{eq:bad}, the
+distances just bounded by $35\eta$ are actually less than $\eta/1000$.
+Conversely, choosing jumps in the two such neighbourhoods of any
+complementary pair of sums gives a sum within $\eta$ of $T$. These six
+neighbourhoods are disjoint by Lemma~\ref{lem:sep}, so each ordered
+representation is counted exactly once, and the two orders are distinct.
+The total jump of $F\star F$ across $[T-10\eta,T+10\eta]$ is therefore
+$2H_{ijkl}$. This interval lies in $(0,M)$, and its two outer intervals
+of length $9\eta$ contain no jumps in their interiors. Both constant
+values must equal the target in \eqref{eq:local}, since $9\eta>p^{-K}$.
+The total jump is zero. Dividing by $2$ in $\Fp$ proves the result.
+\end{proof}
+
+
+\section{Six vertices and completion of the induction}\label{sec:finish}
+
+\begin{lemma}[Six vertices]\label{lem:six}
+Assign symmetric edge weights $w_{ij}$ on six vertices in a commutative
+ring with identity. If $H_{1ijk}=0$ for $2\le i<j<k\le6$, with $H$
+as in \eqref{eq:haf}, then
+\begin{equation}\label{eq:cert}
+                        6 w_{12}^3 w_{34} w_{56}^2=0 .
+\end{equation}
+In an integral domain in which $6\ne0$, at least one of the three
+weights $w_{12},w_{34},w_{56}$ vanishes.
+\end{lemma}
+\begin{proof}
+Put $b_0=w_{12}$, $x_i=w_{1i}$ and $y_i=w_{2i}$ for $3\le i\le6$.
+Write
+\[
+ Z_{ij}=x_iy_j+x_jy_i,\qquad
+ D_{ijk}=2(x_ix_jy_k+x_ix_ky_j+x_jx_ky_i).
+\]
+First, $Z_{ij}=-b_0w_{ij}$. Also,
+\[
+ D_{ijk}=x_iH_{12jk}+x_jH_{12ik}+x_kH_{12ij}-b_0H_{1ijk}=0
+ \qquad(3\le i<j<k\le6).
+\]
+Collecting the terms of three linear combinations gives
+\begin{align*}
+ A_1&=x_6D_{345}+x_5D_{346}=2x_3x_4Z_{56}+4x_5x_6Z_{34},\\
+ A_2&=x_4D_{356}+x_3D_{456}=4x_3x_4Z_{56}+2x_5x_6Z_{34},\\
+ A_3&=y_6D_{345}+y_5D_{346}=2Z_{34}Z_{56}+4x_3x_4y_5y_6 .
+\end{align*}
+Hence $2A_2-A_1=6x_3x_4Z_{56}$, whence
+\[
+             6Z_{34}Z_{56}^2
+                 =3 Z_{56}A_3-2y_5y_6(2A_2-A_1)=0 .
+\]
+Substitution and negation give \eqref{eq:cert}. No cancellation of a
+weight was used. The last assertion follows from the zero-product
+property.
+\end{proof}
+
+\begin{remark}\label{rem:wilson}
+The occurrence of $6$ is also related to the inclusion matrix of pairs
+versus triples. Put $T=\{2,\ldots,6\}$ and
+$u_{ij}=w_{ij}\prod_{a\in T\setminus\{i,j\}}w_{1a}$ for $i,j\in T$,
+$i\ne j$. Multiplying $H_{1ijk}=0$ by the two remaining factors
+$w_{1a}$ gives $u_{ij}+u_{ik}+u_{jk}=0$. The coefficient matrix is
+the transpose of $W_{2,3}(5)$. Its integer diagonal form has entries
+$3,2,1$ of multiplicities $1,4,5$ respectively
+\cite[Theorem~2]{Wilson}. The change-of-basis matrices are unimodular,
+so $6u_{ij}=0$ over any commutative ring. Adding the equations for
+$u_{25}$ and $u_{26}$ gives $6x_3x_4Z_{56}=0$ as above. The direct
+proof of Lemma~\ref{lem:six} is independent of this observation.
+\end{remark}
+
+\begin{lemma}[Avoiding forbidden subsets]\label{lem:avoid}
+In a simple graph with $n$ vertices and $e$ edges, forbid a family
+$\cB$ of pairs and a family $\cD$ of four-element subsets. The number
+of ordered triples of disjoint edges whose endpoints contain no
+forbidden subset is at least
+\begin{equation}\label{eq:count}
+        e^3-15n^5-30|\cB|n^4-360|\cD|n^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix one orientation for each edge. Record the endpoints of an ordered
+triple of edges in order, allowing repetition. This gives $e^3$ distinct
+six-tuples. Equality in any two slots accounts for at most
+$\binom62 n^5$ tuples in all. For a specified forbidden pair there are
+$6\cdot5$ ways to place its two elements and at most $n^4$ choices for
+the other slots. For a specified four-element set the corresponding
+bound is $6\cdot5\cdot4\cdot3\,n^2$. The union bound proves
+\eqref{eq:count}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:local}]
+Apply Lemma~\ref{lem:avoid} to the good candidate edges of
+Lemma~\ref{lem:edges} and the families $\cB$ and
+$\cD=\cD_0\cup\cD_1$ from Proposition~\ref{prop:pair}.
+Every four-element set containing a bad pair is already excluded
+by the pair condition. Using $n\le K$, $e\ge\gamma K^2$ and
+\eqref{eq:exc}, the number of remaining choices is at least
+\begin{align}
+ &\gamma^3K^6-15K^5-62160mK^4-14040\ell K^3m^2 \notag\\
+ &\hspace{1cm}\ge K^6\left(\gamma^3-\frac{15}{K}
+               -\frac{62160c}{\sqrt K}-14040\ell c^2\right).
+ \label{eq:remain}
+\end{align}
+In particular the bound for $|\cD_1|$ is $39c^2\ell K^4$, which
+must be controlled through its coefficient.
+
+We specify the order of choices to make the induction explicit.
+Fix $c_1,\delta,c_2,c_3,\ell,\gamma$ in Section~\ref{sec:graph} in that
+order. Take an integer $K_0$ covering all previous lower thresholds,
+large enough that for $K>K_0$,
+\[
+       2000/\sqrt K\le\gamma,\qquad
+             15/K+62160/\sqrt K<\gamma^3/4.
+\]
+All these choices are independent of $p$ and $c$. Finally fix
+\[
+             0<c\le\min\left(1,K_0^{-3/2},
+                          \sqrt{\frac{\gamma^3}{56160\ell}}\right).
+\]
+For $K\le K_0$ the conclusion follows from $m\ge1$. At $K>K_0$,
+assume the result for smaller positive integers. If \eqref{eq:contra}
+holds, the preceding construction applies and \eqref{eq:remain}
+exceeds $\gamma^3 K^6/2$.
+
+Label the resulting three disjoint edges $12,34,56$. All fifteen pairs
+are good, so all weights are defined at the same precision. All
+fifteen four-element sets satisfy \eqref{eq:haf} with value zero.
+The ten relations containing vertex $1$ suffice for Lemma~\ref{lem:six}.
+The three selected weights are nonzero, in contradiction to
+\eqref{eq:cert} in $\Fp$ for $p\ge5$. This closes the induction.
+\end{proof}
+
+
+\section{Returning to the integer support}\label{sec:transfer}
+
+We resume the notation of \eqref{eq:global}. For the next two results we use only that
+$|E|\le R^4$, that $5\le p\le R$ for $p\in\cP$, and that
+Proposition~\ref{prop:mod} holds. Write $J=\fl{10^{-4}H}$, independent
+of $p$. A sequence below always has positions indexed from $0$ to $J$.
+
+\begin{lemma}\label{lem:sequences}
+There is an absolute constant $\kappa>0$ such that for every
+$p\in\cP$, the set $E$ contains at least $\kappa H^{3/2}$ sequences
+of the form
+\begin{equation}\label{eq:geom}
+    n_l=\tau p^l(1+\varepsilon_l),\qquad
+    |\varepsilon_l|\le N^{-0.002}\quad(0\le l\le J)
+\end{equation}
+where $\tau>0$ may depend on the sequence. All points so selected for
+the same prime are distinct, both within and across sequences.
+\end{lemma}
+
+\pagebreak[2]
+\begin{proof}
+Fix $p$, and put
+\[
+ j=\fl{0.70\log_p N},\qquad K=\fl{j/8},\qquad
+ k=\fl{K/32},\qquad M=10p^2,\qquad F(t)=f_p(p^j t).
+\]
+We have $N^{0.70}/p\le p^j\le N^{0.70}$, $p^J\le N^{0.0001}$ and
+$H\ll K\ll R$. In particular $p^jM<N^{0.8}$ for all large $N$.
+Rescaling the jump locations in \eqref{eq:star} gives
+$(F\star F)(t)=(f_p\star f_p)(p^j t)$. Thus each relation
+$F(pt)=-F(t)$ and $F\star F=\mathbf a_p$ on $[0,M]$ has exceptional
+measure at most
+\[
+                   \omega=N^{0.05}p^{-j}\le pN^{-0.65}.
+\]
+
+\smallskip
+\noindent\emph{An exact dilation law.}
+Extend $F|_{[1,p)}$ to $G$ on $(0,\infty)$ by \eqref{eq:anti}.
+This construction adds at most one jump in $[1,p)$, so
+$m(G)\le1+|E|$. Write $\mathcal X=\{t\in(0,M]:F(pt)\ne-F(t)\}$.
+Moving each point to $[1,p)$ by powers of $p$ shows that the
+disagreement set of $F$ and $G$ on $(0,M]$ is contained in
+\[
+      \bigcup_{i=1}^3 p^i\mathcal X
+                  \ \cup\ \bigcup_{i\ge0}p^{-i}\mathcal X .
+\]
+Indeed, above the fundamental interval at most three divisions are
+needed since $M<p^4$. Below it, each failed step at argument $p^i t$
+puts $t$ in $p^{-i}\mathcal X$. Consequently
+$d_M(F,G)\ll p^3\omega$. The functions $F,G^{[K]}$ have
+$O(K(1+|E|))$ jumps in total on $[0,M]$. By \eqref{eq:lip},
+\begin{align*}
+ d_M(G^{[K]}\star G^{[K]},\mathbf a_p)
+ &\le \omega+O\big(K(1+|E|)(p^3\omega+p^{-2K})\big)\\
+ &=o(p^{-K}).
+\end{align*}
+Here $p^{-K}=N^{-0.70/8+o(1)}$, and all factors polynomial in $R$ are
+$N^{o(1)}$. All estimates are uniform since $\log p\le L$.
+
+\smallskip
+\noindent\emph{Active clusters at a visible resolution.}
+We need jumps that persist under small perturbations. We have
+$m\le1+R^4\le K^5$ for large $N$, because $K\gg R/L$. Also
+$k$ lies in \eqref{eq:krange}. By Lemma~\ref{lem:coarse} followed by
+Theorem~\ref{thm:local} applied to $G_k$ at scale $k'=\fl{k/2}$, at
+least $c(k')^{3/2}\gg H^{3/2}$ clusters in $[A,pA)$ are active at
+threshold
+\[
+                 \lambda=p^{-k}=N^{-0.70/256+o(1)}.
+\]
+Thus $(m+1)\lambda\le N^{-0.002}$ and $\lambda=o(\rho)$.
+In particular, the gaps between clusters exceed the error in the
+dilation law, as quantified below.
+
+\smallskip
+\noindent\emph{Finding actual indices.}
+For $0\le l\le J$ we have
+\begin{equation}\label{eq:pullback}
+ d_{2p}\big(f_p(p^{j+l}\,\cdot),(-1)^lG\big)
+       \le \omega\sum_{i=0}^{l-1}p^{-i}+O(p^3\omega)=o(\lambda).
+\end{equation}
+In fact the $i$th dilation uses the first equation of \eqref{eq:two}
+at argument $p^{j+i}t\le2p\,p^{j+J}<N^{0.8}$, and the exceptional
+length scales by $p^{-j-i}$. The final comparison uses $F$ and the
+untruncated $G$.
+
+Let $[u_1,v_1]$ be the span of an active cluster. We have
+$v_1-u_1\le m\lambda$. On
+\[
+              (u_1-\lambda/3,u_1),\qquad
+              (v_1,v_1+\lambda/3)
+\]
+the function $G$ takes two distinct constant values, since the total
+jump across the cluster is nonzero. Both intervals lie in $[A,pA)$
+by the endpoint clearance. Equation~\eqref{eq:pullback} gives a point
+of agreement in each interval. There must be a jump of
+$f_p(p^{j+l}\,\cdot)$ between the two points. Its original location
+$n_l$ lies in $E$ and satisfies
+\[
+ \left|\frac{n_l}{p^{j+l}u_1}-1\right|
+      \le (m+1)\lambda ,
+\]
+as $u_1\ge1$. This is \eqref{eq:geom} with $\tau=p^j u_1$. The enlarged
+spans of distinct clusters are disjoint. The intervals
+$p^{j+l}[A,pA)$ are also disjoint as $l$ varies. These two facts give
+all the required distinctness.
+\end{proof}
+
+\begin{proposition}\label{prop:paths}
+Under the assumptions at the start of this section,
+\[
+                          |E|\gg\min\{\Pi H^{5/2},H^4\}.
+\]
+\end{proposition}
+\begin{proof}
+For each prime keep $B_*=\fl{\kappa H^{3/2}}$ sequences of
+Lemma~\ref{lem:sequences}. Regard them as labelled by their prime
+and their sequence number. Each point of $E$ belongs to at most one
+sequence of each prime. The initial number of incidences is
+$\mathcal I=\Pi B_*(J+1)$. Repeatedly remove any point belonging to
+at most three remaining sequences or any sequence with fewer than
+$(J+1)/2$ remaining points, deleting its current incidences. Stop when
+neither operation is possible. The two types of removals cost at most
+$3|E|$ and $\mathcal I/2$ incidences in total. If no incidence remains,
+$\mathcal I\le6|E|$, giving $|E|\gg\Pi H^{5/2}$.
+
+Otherwise start at one surviving point $n_0$. At each of four steps
+choose a remaining sequence through the current point with a prime
+label not previously used. The degree is at least four, so a choice
+is available. Fix a deterministic rule, such as the least available
+prime. Move to any other surviving point on that sequence. There are
+at least $((J-1)/2)^4$ paths.
+
+Let $s_i$ be the signed difference of the \emph{original} sequence
+positions at step $i$. Then $1\le |s_i|\le J$. For the terminal point $n_4$, \eqref{eq:geom}
+gives
+\[
+          \frac{n_4}{n_0}=Q(1+O(N^{-0.002})),\qquad
+                    Q=\prod_{i=1}^4 p_i^{s_i}.
+\]
+The implied constant is absolute since there are only four steps.
+Both numerator and denominator of $Q$ in lowest terms are at most
+$R^{4J}\le N^{0.0004}$. If two paths have the same endpoint, the ratio
+$Q/Q'$ differs from $1$ by $O(N^{-0.002})$ and its denominator is at
+most $N^{0.0008}$. A positive rational different from $1$ with this denominator
+bound has distance at least $N^{-0.0008}$ from $1$. Thus $Q=Q'$ for
+large $N$.
+
+Unique factorization now fixes the four distinct primes and their
+signed exponents up to order. Given an order, a point and the next
+prime determine the sequence, and the exponent determines the next
+point using its original index. There are at most $4!$ paths to any
+endpoint. Hence $|E|\ge ((J-1)/2)^4/4!\gg H^4$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The case $D(N)>R^4$ is immediate. Otherwise
+Propositions~\ref{prop:mod} and~\ref{prop:paths}, with
+\eqref{eq:primes}, give
+\[
+ D(N)\gg \min\{\Pi H^{5/2},H^4\}
+        \gg_{b,\Delta,u,B} \frac{R^{7/2}}{L^{9/2}},
+ \qquad
+ \frac{\Pi H^{5/2}}{H^4}\asymp_\Delta (RL)^{-1/2}.
+\]
+The threshold can depend on $b,\Delta,u,B$, and the estimates are
+uniform over the allowed expansions. This proves the signed support
+bound of Section~\ref{sec:powers} and, setting $b=10$ and $\Delta=2$,
+proves the theorem.
+\end{proof}
+
+\begin{samepage}
+\begin{corollary}\label{cor:quadratic}
+Let $\xi$ be a real quadratic irrational and $b\ge2$ an integer.
+Write $\xi-\fl{\xi}=\sum_{i\ge1}a_i b^{-i}$ in ordinary base $b$.
+For every fixed positive integer $P$,
+\[
+        \#\{1\le i\le N:a_i\ne a_{i+P}\}\gg_{\xi,b,P}\Phi(N).
+\]
+\end{corollary}
+\begin{proof}
+Write $\xi=(a+t\sqrt{\Delta})/q$ with $a,t,q\in\Z$, $t\ne0$, $q>0$
+and $\Delta>1$ squarefree. Set $\sigma=\operatorname{sgn}(t)$ and
+$u=|t|(b^P-1)$. Subtracting fractional parts gives
+\begin{align*}
+ d_0&=\sigma\big[q(\fl{b^P\xi}-\fl{\xi})-a(b^P-1)\big],\\
+ d_i&=\sigma q(a_{i+P}-a_i)\qquad (i\ge1),\\
+ \sum_{i\ge0}d_i b^{-i}&=\sigma(b^P-1)(q\xi-a)=u\sqrt{\Delta}.
+\end{align*}
+All coefficients are bounded by $\max\{|d_0|,q(b-1)\}$. The signed
+support bound just proved applies, and $d_i\ne0$ at precisely the
+desired positive positions.
+\end{proof}
+\end{samepage}
+
+The corollary gives one estimate valid for the whole quadratic class,
+with constants depending on the stated parameters. Some members of
+this class admit stronger bounds. For example, for $\xi=1/\sqrt{3}$
+in base $2$ the polynomial $3X^2-1$ meets the hypotheses of
+\cite[Theorem~2.1]{K12} with divisor $3$, giving a lower bound of
+order $\sqrt{N}$ for adjacent changes.
+
+
+\section*{Formal verification}
+The accompanying project uses Lean~4.35.0 and pins the Mathlib revision
+in \texttt{lakefile.toml}. The entry point is \texttt{DigitChanges.lean}.
+The following declarations belong to the namespace \texttt{DigitChanges}.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+Theorem~\ref{thm:main} & \texttt{main\_theorem}\\
+Corollary~\ref{cor:decimal} & \texttt{decimal\_corollary}\\
+Signed estimate in Section~\ref{sec:powers} & \texttt{signed\_general}\\
+Theorem~\ref{thm:local} & \texttt{local\_jump}\\
+Corollary~\ref{cor:quadratic} & \texttt{quadratic\_corollary}
+\end{tabular}
+\end{center}
+In the signed statements the constant and the threshold precede the
+quantifier over expansions. Fractional digits are numbered from $1$.
+The general corollary takes the degree of the minimal polynomial over
+$\mathbf Q$ to be $2$. The axiom reports for these declarations list
+only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+The project verifies the bounds. Historical comparisons and claims
+about the literature are outside its scope.
+
+\smallskip
+\noindent\emph{Primes and truncation.}
+The formal proof needs only $\gg R/L^2$ admissible primes up to $Y$.
+For $\sqrt 2$ it uses a weighted Chebyshev estimate with the quadratic
+character modulo $8$. The general proof uses the nonprincipal Jacobi
+character $\chi$ attached to the positive nonsquare radicand, extended
+by zero on even integers. With $\Lambda$ the von Mangoldt function,
+the formal argument starts from
+\[
+ \sum_{n\le X}\frac{\chi(n)\log n}{n}
+ =\sum_{d\le X}\frac{\chi(d)\Lambda(d)}{d}
+                  \sum_{j\le X/d}\frac{\chi(j)}{j}.
+\]
+Bounded character sums make the left side $O_\chi(1)$ and the inner
+sum $L(1,\chi)+O_\chi(d/X)$. Chebyshev's upper bound for
+$\sum_{d\le X}\Lambda(d)$ and $L(1,\chi)\ne0$ give a bounded twisted
+sum. Subtracting it from $\sum_{d\le X}\Lambda(d)/d=\log X+O(1)$ on
+$(X/A,X]$, for a sufficiently large fixed $A$, leaves a positive
+lower bound even after removing higher prime powers. This supplies
+$\gg_\chi X/\log X$ primes with $\chi(p)=-1$. For the truncation
+estimate the code bounds the sum of absolute errors recursively under
+multiplication of formal power series. Frobenius gives the dilation law.
+
+\smallskip
+\noindent\emph{Local estimates and counting.}
+The local proof represents a step function by its jumps on a fundamental
+interval. It carries the same constant through the integer inequality
+$K^3\le C m^2$ at both smaller scales. In Lemma~\ref{lem:split} the
+formal proof first divides in the power series ring. If a prefix of
+the quotient has exactly twelve nonzero positions, each of the forty
+shifts overlaps it in at least four positions, since the difference
+has support at most eight. The resulting $160$ incidences exceed the
+$12^2$ ordered pairs of positions. This proves finite support and
+allows the two binary summands to be recovered coefficient by coefficient.
+The file \texttt{FourAtom.lean} proves the six-vertex identity using
+only Lean's standard library. The selection and strong induction
+arguments use Mathlib. In the path count the proof fixes the next prime
+at each branch and separates the endpoints after the first divergent
+step. This removes the factor $4!$ without changing the final exponent.
+
+\begin{thebibliography}{99}
+\bibitem{AF}
+B.~Adamczewski and C.~Faverjon,
+\emph{Chiffres non nuls dans le d\'eveloppement en base enti\`ere des
+nombres alg\'ebriques irrationnels},
+C.~R. Math. Acad. Sci. Paris \textbf{350} (2012), no.~1--2, 1--4.
+\doi{10.1016/j.crma.2011.12.002}.
+
+\bibitem{BBCP}
+D.~H. Bailey, J.~M. Borwein, R.~E. Crandall and C.~Pomerance,
+\emph{On the binary expansions of algebraic numbers},
+J. Th\'eor. Nombres Bordeaux \textbf{16} (2004), 487--518.
+\doi{10.5802/jtnb.457}.
+
+\bibitem{Bu}
+Y.~Bugeaud, \href{https://numdam.org/item/RSMUP_2007__118__217_0/}{\emph{On the $b$-ary expansion of an algebraic number}},
+Rend. Semin. Mat. Univ. Padova \textbf{118} (2007), 217--233.
+
+\bibitem{BE}
+Y.~Bugeaud and J.-H.~Evertse,
+\emph{On two notions of complexity of algebraic numbers},
+Acta Arith. \textbf{133} (2008), 221--250.
+\doi{10.4064/aa133-3-3}.
+
+\bibitem{Dav}
+H.~Davenport,
+\href{https://link.springer.com/book/9780387950976}{\emph{Multiplicative Number Theory}},
+3rd ed., revised by H.~L.~Montgomery, Graduate Texts in Mathematics,
+vol.~74, Springer, New York, 2000.
+
+\bibitem{K12}
+H.~Kaneko,
+\href{https://pcwww.liv.ac.uk/~karpenk/JournalUDT/vol07/no2/07Kaneko35-11.pdf}{\emph{On the number of digit changes in base-$b$ expansions of algebraic numbers}},
+Unif. Distrib. Theory \textbf{7} (2012), no.~2, 141--168.
+
+\bibitem{K16}
+H.~Kaneko, \emph{On the number of nonzero digits in the
+$\beta$-expansions of algebraic numbers},
+Rend. Semin. Mat. Univ. Padova \textbf{136} (2016), 205--223.
+\doi{10.4171/RSMUP/136-14}.
+
+\bibitem{KK}
+H.~Kaneko and M.~Kawashima,
+\emph{The digit exchanges in the rotational beta expansions of algebraic numbers},
+J. Number Theory \textbf{241} (2022), 430--449.
+\doi{10.1016/j.jnt.2022.04.002}.
+Theorem numbering follows \href{https://arxiv.org/abs/1902.05349v3}{arXiv:1902.05349v3}.
+
+\bibitem{Wilson}
+R.~M. Wilson,
+\emph{A diagonal form for the incidence matrices of $t$-subsets vs.\
+$k$-subsets}, European J. Combin. \textbf{11} (1990), 609--615.
+\doi{10.1016/S0195-6698(13)80046-7}.
+\end{thebibliography}
+\end{document}
+
