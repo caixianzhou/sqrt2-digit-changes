@@ -1,0 +1,2 @@
+Checked 74 modules, 1590 constants, 1214 theorem declarations.
+No new axioms. Transitive dependencies confined to propext, Classical.choice, Quot.sound.

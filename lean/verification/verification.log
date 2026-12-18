@@ -1,0 +1,87 @@
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Checked DigitChanges.Digits
+Checked DigitChanges.CharBound
+Checked DigitChanges.Complements
+Checked DigitChanges.Harmonic
+Checked DigitChanges.Jacobi
+Checked DigitChanges.Local
+Checked DigitChanges.PathPrune
+Checked DigitChanges.PrimeOrdinary
+Checked DigitChanges.PrimeKernel
+Checked DigitChanges.Split
+Checked FourAtom
+Checked DigitChanges.SelectionScales
+Checked DigitChanges.TwistedIdentity
+Checked DigitChanges.Tails
+Checked DigitChanges.Quadratic
+Checked DigitChanges.Statements
+Checked DigitChanges.LocalCluster
+Checked DigitChanges.LocalExtra
+Checked DigitChanges.PathArithmetic
+Checked DigitChanges.LocalScale
+Checked DigitChanges.PrimeInert
+Checked DigitChanges.PrimeWeight
+Checked DigitChanges.Selection
+Checked DigitChanges.TailScale
+Checked DigitChanges.Twisted
+Checked DigitChanges.LocalRep
+Checked DigitChanges.LocalTruncate
+Checked DigitChanges.Paths
+Checked DigitChanges.Modular
+Checked DigitChanges.SelectionJump
+Checked DigitChanges.SelectionGraph
+Checked DigitChanges.TransferSpan
+Checked DigitChanges.LocalClearance
+Checked DigitChanges.LocalCoarse
+Checked DigitChanges.LocalExceptions
+Checked DigitChanges.TransferScale
+Checked DigitChanges.PathScale
+Checked DigitChanges.Induction
+Checked DigitChanges.SelectionExceptions
+Checked DigitChanges.Separation
+Checked DigitChanges.LocalAdmissible
+Checked DigitChanges.LocalMass
+Checked DigitChanges.PathReduction
+Checked DigitChanges.TransferFundamental
+Checked DigitChanges.TransferParameters
+Checked DigitChanges.LocalNormalize
+Checked DigitChanges.SelectionGrouping
+Checked DigitChanges.MovingAtoms
+Checked DigitChanges.LocalBlocks
+Checked DigitChanges.ModularStep
+Checked DigitChanges.TransferRows
+Checked DigitChanges.TransferBounds
+Checked DigitChanges.TransferError
+Checked DigitChanges.LocalInduction
+Checked DigitChanges.Transfer
+Checked DigitChanges.LocalWindow
+Checked DigitChanges.PrimeScale
+Checked DigitChanges.LocalModel
+Checked DigitChanges.LocalPair
+Checked DigitChanges.PrimeGeneral
+Checked DigitChanges.PrimeTwo
+Checked DigitChanges.LocalRepresentation
+Checked DigitChanges.LocalShadow
+Checked DigitChanges.LocalWeight
+Checked DigitChanges.LocalSamples
+Checked DigitChanges.Precision
+Checked DigitChanges.LocalEdge
+Checked DigitChanges.SelectionRecovery
+Checked DigitChanges.LocalCandidate
+Checked DigitChanges.SelectionPairing
+Checked DigitChanges.PrecisionInput
+Checked DigitChanges.Decimal
+Checked DigitChanges.General
+Checked DigitChanges
+DigitChanges.LocalCount.split_atoms propext, Classical.choice, Quot.sound
+DigitChanges.decimal_corollary propext, Classical.choice, Quot.sound
+DigitChanges.fourPrimePaths propext, Classical.choice, Quot.sound
+DigitChanges.local_jump propext, Classical.choice, Quot.sound
+DigitChanges.main_theorem propext, Classical.choice, Quot.sound
+DigitChanges.modular_steps propext, Classical.choice, Quot.sound
+DigitChanges.quadratic_corollary propext, Classical.choice, Quot.sound
+DigitChanges.signed_general propext, Classical.choice, Quot.sound
+Passed 74 modules and 60 distinct axiom reports.
+Checked 74 modules, 1590 constants, 1214 theorem declarations.
+No new axioms. Transitive dependencies confined to propext, Classical.choice, Quot.sound.
+PASS verification exit 0
