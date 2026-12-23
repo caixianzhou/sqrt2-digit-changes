@@ -1,3 +1,17 @@
-Methodology and use of artificial intelligence
+Methodology and use of artificial intelligence | Version 2
 
-The author selected the problem, directed the investigation of the signed expansion and the convolution method, and identified the estimates to be audited. OpenAI's Codex and its AI agents participated substantially in developing the mathematical arguments, including the scale estimates, the four-term decomposition, the six-vertex identity and the counting of paths. They also assisted with literature searches, proof audits, the Lean implementation and the preparation and revision of the English text. The manuscript preparation and the parallel checks for this version used GPT-6 in Codex. AI agents also wrote and tested the Lean proofs of the main theorem and its corollaries. The final section describes the scope of these checks and the differences between the two proofs. Responsibility for the manuscript and its references rests with the author.
+The author chose the problem, directed the investigation of the signed
+expansion and the convolution method, and identified estimates for
+review. OpenAI's Codex and its AI agents (GPT-6) contributed substantially
+to the proofs, literature searches, verification, translations and
+writing. The agents wrote and tested the Lean code. In this revision
+they also compared the argument with Moenius's preprints and developed
+the algebraic analysis in Sections 6 and 8. The final section distinguishes the formalized results
+from the written arguments. The author is responsible for the manuscript
+and references.
+
+研究方法与人工智能的使用 | 第二版
+
+作者选定研究问题，指导了关于带符号展开和卷积方法的研究，并指出需要复核的估计。
+OpenAI 的 Codex 及其 AI 智能体（GPT-6）深度参与了证明、文献检索、核查、翻译与写作。
+AI 智能体编写并测试了 Lean 代码。本次修订中，智能体还将本文的论证与 Moenius 的预印本进行了比较，并参与推导第 6 和第 8 节的代数结果。末节区分已形式化的结果和书面论证。作者对文稿及所引文献负责。

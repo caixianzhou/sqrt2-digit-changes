@@ -1,10 +1,10 @@
-# Digit changes in the decimal expansion of √2 via modular convolution
+# A Lean-verified bound for digit changes of quadratic irrationals
 
-**Enzhe Cai** · Independent Researcher · Preprint v1 · 18 December 2026
+**Enzhe Cai** · Independent Researcher · Preprint v2 · 23 December 2026
 
-[Read the paper](preprints/digit-changes/digit-changes.pdf) · [Inspect the theorem statements](lean/DigitChanges.lean) · [Reproduce the checks](lean/README.md) · [Cite the preprint](preprints/digit-changes/citation.bib) · [Zenodo record](https://doi.org/10.5281/zenodo.25400039)
+[English PDF](preprints/digit-changes/digit-changes.pdf) · [中文 PDF](preprints/digit-changes/digit-changes-zh.pdf) · [LaTeX sources](preprints/digit-changes) · [Lean statements](lean/DigitChanges.lean) · [Reproduce](lean/README.md) · [Cite](preprints/digit-changes/citation.bib)
 
-Archived on Zenodo: version DOI [`10.5281/zenodo.25400039`](https://doi.org/10.5281/zenodo.25400039) (this version), all-versions DOI `10.5281/zenodo.25400038`.
+**Correction to v1.** Two earlier preprints by Marlon Moenius were missing from the first version. [The first](https://doi.org/10.5281/zenodo.25216055) develops related convolution and path-counting arguments. [The second](https://doi.org/10.5281/zenodo.25284858) gives a stronger digit bound, including the signed estimate via Section 1.1. This paper presents a direct proof in the quadratic case and verifies the bound in Lean 4.
 
 How often do consecutive digits of √2 change? For example, the digits in a run of nines are all nonzero, but no adjacent pair inside the run changes. This paper counts changes directly. It also compares digits separated by any fixed positive gap.
 
@@ -25,19 +25,17 @@ The signed expansion theorem gives one constant and one threshold that work unif
 
 | Paper | Lean declaration in `DigitChanges` |
 | --- | --- |
-| Theorem 1.1 · Signed decimal expansions | [`main_theorem`](lean/DigitChanges.lean#L22) |
-| Corollary 1.2 · Decimal digits of √2 | [`decimal_corollary`](lean/DigitChanges.lean#L31) |
-| Section 2 · General signed expansions | [`signed_general`](lean/DigitChanges.lean#L38) |
-| Theorem 3.1 · Local jump estimate | [`local_jump`](lean/DigitChanges.lean#L18) |
-| Corollary 7.3 · Quadratic irrationals | [`quadratic_corollary`](lean/DigitChanges.lean#L47) |
+| Theorem 1.1 · Signed decimal expansions | [`main_theorem`](lean/DigitChanges.lean) |
+| Corollary 1.2 · Decimal digits of √2 | [`decimal_corollary`](lean/DigitChanges.lean) |
+| Section 2 · General signed expansions | [`signed_general`](lean/DigitChanges.lean) |
+| Theorem 3.1 · Local jump estimate | [`local_jump`](lean/DigitChanges.lean) |
+| Corollary 7.3 · Quadratic irrationals | [`quadratic_corollary`](lean/DigitChanges.lean) |
 
-The formal proof uses different arguments for the supply of primes, the splitting of moving sums and the final path count. The last section of the paper and the [proof map](lean/README.md#proof-map) explain these differences.
+## Algebraic results and verification
 
-## Verification
+Proposition 6.4 establishes sharpness for a specified six-vertex identity. Section 8 computes the integral elimination ideal on the weights of a matching. The files [FourAtom](lean/FourAtom.lean), [Sharpness](lean/DigitChanges/Sharpness.lean) and [Eight](lean/DigitChanges/Eight.lean) verify the two identities and the sharpness examples. **Theorem 8.1 as a whole has a written proof only.** A [finite check](lean/verification/cycle_test.py) illustrates the cycle calculation for four, six and eight vertices.
 
-The local build used Lean 4.35.0 and the [pinned Mathlib revision](lean/lake-manifest.json). All 74 project modules compiled and passed kernel replay. The audit found only the standard dependencies `propext`, `Classical.choice` and `Quot.sound`.
-
-[Build log](lean/verification/build.log) · [Axiom reports](lean/verification/axioms.log) · [Audit code](lean/verification/Audit.lean) · [Audit result](lean/verification/audit.log) · [Kernel replay](lean/verification/replay.log)
+The local audit with Lean 4.35.0 and [pinned Mathlib](lean/lake-manifest.json) checked all 76 project modules, 1,614 constants and 1,229 theorem declarations. Kernel replay passed. The logical dependencies are confined to `propext`, `Classical.choice` and `Quot.sound`. See the [log](lean/verification/replay-v2.log), [audit code](lean/verification/Audit.lean) and [proof map](lean/README.md#proof-map).
 
 With elan and Python 3 installed, run the following from the repository root.
 
@@ -47,10 +45,10 @@ lake exe cache get
 lake env python3 verify.py --replay
 ```
 
-The [manual workflow](.github/workflows/verify.yml) runs the same project checks on GitHub Actions. The logs in this release come from a local run. Formal verification covers the mathematical statements encoded in Lean. The preprint has not undergone journal peer review. Priority and coverage of the literature remain open to scrutiny.
+The [manual workflow](.github/workflows/verify.yml) can run the checks on GitHub Actions. The included log is from a local run.
 
-## Authorship, citation and corrections
+## Authorship and versions
 
-The author chose the problem and directed the investigation. AI agents contributed substantially to mathematical arguments, formal proofs, literature searches and drafting. See the [full AI disclosure](AI-Use.txt). This is an independent research project.
+The author chose the problem and directed the investigation. AI agents contributed substantially to the proofs, formalization, literature search, writing and translation. See the [AI disclosure](AI-Use.txt). This independent preprint has not undergone journal peer review. Corrections and independent verification are welcome.
 
-Please cite the version you used. [BibTeX](preprints/digit-changes/citation.bib) and [CITATION.cff](CITATION.cff) identify this version. The [version history](HISTORY.md) records revisions. For a correction, open an issue with the version, page or Lean declaration, and the precise objection or reproduction steps. References to earlier work on the same bound are especially welcome.
+[Version history](HISTORY.md) · [Hexagon record](https://hexagonmath.org/2612.04144) · [GitHub v1](https://github.com/caixianzhou/sqrt2-digit-changes/releases/tag/v1) · [Zenodo v1 DOI](https://doi.org/10.5281/zenodo.25400039) · [All-versions DOI](https://doi.org/10.5281/zenodo.25400038)

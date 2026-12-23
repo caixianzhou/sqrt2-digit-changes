@@ -1,9 +1,8 @@
 cff-version: 1.2.0
-message: "Please cite the preprint and identify the version of the Lean proof used."
+message: "Please cite the manuscript version and identify the Lean code used."
 type: software
-title: "Digit changes via modular convolution — Lean 4 formalization"
-version: "1"
-doi: "10.5281/zenodo.25400039"
+title: "A Lean-verified bound for digit changes of quadratic irrationals"
+version: "2"
 authors:
   - family-names: "Cai"
     given-names: "Enzhe"
@@ -11,11 +10,10 @@ authors:
 repository-code: "https://github.com/caixianzhou/sqrt2-digit-changes"
 preferred-citation:
   type: unpublished
-  title: "Digit changes in the decimal expansion of √2 via modular convolution"
+  title: "A Lean-verified bound for digit changes of quadratic irrationals"
   authors:
     - family-names: "Cai"
       given-names: "Enzhe"
   year: 2026
-  notes: "Preprint, version 1, with Lean 4 formalization. Zenodo all-versions DOI: 10.5281/zenodo.25400038."
-  doi: "10.5281/zenodo.25400039"
-  url: "https://doi.org/10.5281/zenodo.25400039"
+  notes: "Preprint, version 2, with Lean 4 verification of the digit bounds."
+  url: "https://github.com/caixianzhou/sqrt2-digit-changes/tree/v2"
