@@ -1,4 +1,4 @@
-# Digit changes via modular convolution
+# A Lean-verified bound for digit changes of quadratic irrationals (v2)
 
 Lean 4.35.0 · Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`
 
@@ -16,6 +16,14 @@ All names in this table are in the namespace `DigitChanges`.
 | Theorem 3.1 | `local_jump` | Antiperiodic step functions with the required square discrepancy have at least c K^(3/2) jumps in [1,p). |
 | Corollary 7.3 | `quadratic_corollary` | The mismatch bound holds for every real number of minimal polynomial degree two over ℚ, every b ≥ 2 and every P ≥ 1. |
 
+## Algebraic additions
+
+The file [Sharpness](DigitChanges/Sharpness.lean) contains the four declarations in the namespace DigitChanges.Sharpness that prove Proposition 6.4. The theorem scalar_iff characterizes the universal integer multipliers of the fixed monomial. The remaining declarations mod_six, omit_one and two_edges verify the explicit examples. The theorem DigitChanges.Eight.certificate in [Eight](DigitChanges/Eight.lean) provides the second polynomial identity used in Theorem 8.1. The six-vertex identity is FourAtom.certificate.
+
+The general contraction in Theorem 8.1 is not formalized. Its two finite polynomial identities are checked in Lean. The multigrading, graph functional, relabelling and reverse inclusion are written arguments.
+
+## Conventions
+
 The coefficient at index 0 belongs to the series but is excluded from the count. Both counts run over 1 ≤ i ≤ N. The digit comparison uses i+P even when it exceeds N. [Statements.lean](DigitChanges/Statements.lean) proves the conversion from Mathlib's zero-based digits, the fractional expansion identity, the series convention and the real exponents 7/2 and 9/2. The `NeZero b` instance required to form `Real.digits` follows from b ≥ 2.
 
 ## Reproduction
@@ -31,7 +39,7 @@ lake env python3 verify.py --replay
 
 The last command rebuilds every project module from source in a fresh temporary directory. It uses the installed dependency libraries, excludes the project's old object directory, treats warnings as errors and checks the printed axiom lists. It then runs [Audit.lean](verification/Audit.lean) as a separate consumer of the rebuilt library. This checks every project constant, including private and generated declarations, for new axioms and transitive dependencies outside the three-name allowlist. The optional `--replay` step runs Lean's own `leanchecker` on all project modules against their imports. Use `--jobs 1` to reduce concurrent compilation. The package contains no cached object files.
 
-The archived check used the pinned toolchain and a preinstalled matching checkout of Mathlib and its dependencies on macOS arm64. The project consists of 74 proof modules plus a separate audit file. The logs in `verification/` record the clean compilation, axiom reports and kernel replay. The checks cover the project's declarations and rely on the imported libraries. They do not establish priority or replace peer review.
+The archived check used the pinned toolchain and a preinstalled matching checkout of Mathlib and its dependencies on macOS arm64. The project consists of 76 proof modules plus a separate audit file. The [verification log](verification/replay-v2.log) records the clean compilation, axiom reports and kernel replay. The checks cover the project's declarations and rely on the imported libraries. They do not establish priority or replace peer review.
 
 ## Proof map
 
@@ -51,3 +59,7 @@ The archived check used the pinned toolchain and a preinstalled matching checkou
 Some intermediate lemmas take `HasSamples`, `HasGeometry`, `LocalJumpBound`, `PrimeSupply`, `SparseRows` or `AllSigned` as hypotheses. Their proofs are supplied by downstream modules. None is an assumption of the main theorem or either corollary.
 
 The formalization proves the results by a variant of the printed argument. It requires a lower bound for the number of usable primes, without formalizing the prime number theorem in arithmetic progressions. The auxiliary numerical constants and some cutoffs differ. The formal verification section of the article explains these choices.
+
+## Supplementary checks
+
+[The v2 log](verification/replay-v2.log) contains the build, axiom audit and kernel replay. All other Lean build logs in this directory are historical v1 records. The [separate cycle calculation](verification/cycle_test.py) uses the Python standard library and checks only the finite examples in its [output](verification/cycle-test.log).

@@ -1,9 +1,11 @@
+import DigitChanges.Eight
+import DigitChanges.Sharpness
 import DigitChanges.General
 import DigitChanges.LocalModel
 import DigitChanges.Statements
 
 /-!
-# Digit changes in the decimal expansion of √2 via modular convolution
+# Digit changes of quadratic irrationals via modular convolution (v2)
 
 The main results use one-based indices, true real powers, and the
 ordinary base-b digits of the fractional part. All thresholds in the

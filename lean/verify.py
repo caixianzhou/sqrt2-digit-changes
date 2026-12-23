@@ -13,7 +13,8 @@ EXPECTED = {"propext", "Classical.choice", "Quot.sound"}
 TARGETS = {"DigitChanges." + name for name in
            ("main_theorem", "decimal_corollary", "signed_general",
             "quadratic_corollary", "local_jump", "fourPrimePaths",
-            "modular_steps", "LocalCount.split_atoms")}
+            "modular_steps", "LocalCount.split_atoms", "Sharpness.scalar_iff", "Sharpness.omit_one",
+            "Sharpness.two_edges", "Sharpness.mod_six", "Eight.certificate")}
 DENY = re.compile(r"\b(?:axiom|sorry|admit|sorryAx|native_decide|unsafe|implemented_by|extern|ofReduceBool)\b")
 IMPORTS = re.compile(r"^(?:public )?import ((?:DigitChanges|FourAtom)[.A-Za-z0-9]*)", re.M)
 AXIOMS = re.compile(r"'([^']+)' depends on axioms: \[([^\]]*)\]")
