@@ -1,0 +1,170 @@
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Checked DigitChanges.Digits
+Checked DigitChanges.CharBound
+Checked DigitChanges.Complements
+Checked DigitChanges.Eight
+Checked DigitChanges.Jacobi
+Checked DigitChanges.Local
+Checked DigitChanges.Harmonic
+Checked DigitChanges.PathPrune
+Checked DigitChanges.PrimeOrdinary
+Checked DigitChanges.PrimeKernel
+Checked DigitChanges.Split
+Checked FourAtom
+Checked DigitChanges.SelectionScales
+Checked DigitChanges.TwistedIdentity
+Checked DigitChanges.Tails
+Checked DigitChanges.Quadratic
+Checked DigitChanges.Statements
+Checked DigitChanges.LocalCluster
+Checked DigitChanges.LocalExtra
+Checked DigitChanges.PathArithmetic
+Checked DigitChanges.LocalScale
+Checked DigitChanges.PrimeInert
+Checked DigitChanges.PrimeWeight
+Checked DigitChanges.Selection
+Checked DigitChanges.TailScale
+Checked DigitChanges.Sharpness
+Checked DigitChanges.Twisted
+Checked DigitChanges.LocalRep
+Checked DigitChanges.LocalTruncate
+Checked DigitChanges.Paths
+Checked DigitChanges.SelectionJump
+Checked DigitChanges.Modular
+Checked DigitChanges.SelectionGraph
+Checked DigitChanges.TransferSpan
+Checked DigitChanges.LocalClearance
+Checked DigitChanges.LocalCoarse
+Checked DigitChanges.LocalExceptions
+Checked DigitChanges.TransferScale
+Checked DigitChanges.PathScale
+Checked DigitChanges.SelectionExceptions
+Checked DigitChanges.Induction
+Checked DigitChanges.Separation
+Checked DigitChanges.LocalAdmissible
+Checked DigitChanges.LocalMass
+Checked DigitChanges.TransferFundamental
+Checked DigitChanges.PathReduction
+Checked DigitChanges.TransferParameters
+Checked DigitChanges.LocalNormalize
+Checked DigitChanges.MovingAtoms
+Checked DigitChanges.SelectionGrouping
+Checked DigitChanges.LocalBlocks
+Checked DigitChanges.TransferError
+Checked DigitChanges.ModularStep
+Checked DigitChanges.TransferRows
+Checked DigitChanges.TransferBounds
+Checked DigitChanges.LocalWindow
+Checked DigitChanges.Transfer
+Checked DigitChanges.LocalInduction
+Checked DigitChanges.LocalModel
+Checked DigitChanges.PrimeScale
+Checked DigitChanges.LocalPair
+Checked DigitChanges.PrimeTwo
+Checked DigitChanges.PrimeGeneral
+Checked DigitChanges.LocalRepresentation
+Checked DigitChanges.LocalShadow
+Checked DigitChanges.LocalWeight
+Checked DigitChanges.LocalSamples
+Checked DigitChanges.Precision
+Checked DigitChanges.LocalEdge
+Checked DigitChanges.SelectionRecovery
+Checked DigitChanges.LocalCandidate
+Checked DigitChanges.SelectionPairing
+Checked DigitChanges.PrecisionInput
+Checked DigitChanges.Decimal
+Checked DigitChanges.General
+Checked DigitChanges
+DigitChanges.Eight.certificate propext, Quot.sound
+DigitChanges.LocalCount.split_atoms propext, Classical.choice, Quot.sound
+DigitChanges.Sharpness.mod_six propext, Quot.sound
+DigitChanges.Sharpness.omit_one propext, Classical.choice, Quot.sound
+DigitChanges.Sharpness.scalar_iff propext, Classical.choice, Quot.sound
+DigitChanges.Sharpness.two_edges propext
+DigitChanges.decimal_corollary propext, Classical.choice, Quot.sound
+DigitChanges.fourPrimePaths propext, Classical.choice, Quot.sound
+DigitChanges.local_jump propext, Classical.choice, Quot.sound
+DigitChanges.main_theorem propext, Classical.choice, Quot.sound
+DigitChanges.modular_steps propext, Classical.choice, Quot.sound
+DigitChanges.quadratic_corollary propext, Classical.choice, Quot.sound
+DigitChanges.signed_general propext, Classical.choice, Quot.sound
+Passed 76 modules and 65 distinct axiom reports.
+Checked 76 modules, 1614 constants, 1229 theorem declarations.
+No new axioms. Transitive dependencies confined to propext, Classical.choice, Quot.sound.
+replaying FourAtom
+replaying DigitChanges.PrimeGeneral
+replaying DigitChanges.LocalSamples
+replaying DigitChanges.MovingAtoms
+replaying DigitChanges.PrecisionInput
+replaying DigitChanges.ModularStep
+replaying DigitChanges.Eight
+replaying DigitChanges.General
+replaying DigitChanges.SelectionGrouping
+replaying DigitChanges.TransferRows
+replaying DigitChanges.LocalCandidate
+replaying DigitChanges.TransferParameters
+replaying DigitChanges.PrimeOrdinary
+replaying DigitChanges.LocalModel
+replaying DigitChanges.Digits
+replaying DigitChanges.SelectionGraph
+replaying DigitChanges.TransferSpan
+replaying DigitChanges.Decimal
+replaying DigitChanges.Jacobi
+replaying DigitChanges.LocalBlocks
+replaying DigitChanges.LocalWeight
+replaying DigitChanges.LocalInduction
+replaying DigitChanges.PathArithmetic
+replaying DigitChanges.Paths
+replaying DigitChanges.LocalCluster
+replaying DigitChanges.Split
+replaying DigitChanges.LocalPair
+replaying DigitChanges.Twisted
+replaying DigitChanges.Induction
+replaying DigitChanges.LocalNormalize
+replaying DigitChanges.LocalEdge
+replaying DigitChanges.Statements
+replaying DigitChanges.SelectionRecovery
+replaying DigitChanges.PrimeScale
+replaying DigitChanges.LocalRepresentation
+replaying DigitChanges.TransferError
+replaying DigitChanges.PrimeKernel
+replaying DigitChanges.PrimeTwo
+replaying DigitChanges.LocalMass
+replaying DigitChanges.Tails
+replaying DigitChanges.Modular
+replaying DigitChanges.Harmonic
+replaying DigitChanges.Precision
+replaying DigitChanges.CharBound
+replaying DigitChanges.Separation
+replaying DigitChanges.TransferBounds
+replaying DigitChanges.LocalCoarse
+replaying DigitChanges.PathScale
+replaying DigitChanges.LocalExtra
+replaying DigitChanges.LocalShadow
+replaying DigitChanges.Complements
+replaying DigitChanges.PathPrune
+replaying DigitChanges.SelectionExceptions
+replaying DigitChanges.LocalClearance
+replaying DigitChanges.Local
+replaying DigitChanges.LocalWindow
+replaying DigitChanges.LocalExceptions
+replaying DigitChanges.SelectionScales
+replaying DigitChanges.LocalTruncate
+replaying DigitChanges.TransferScale
+replaying DigitChanges.LocalRep
+replaying DigitChanges.Quadratic
+replaying DigitChanges.TailScale
+replaying DigitChanges.TransferFundamental
+replaying DigitChanges.TwistedIdentity
+replaying DigitChanges.SelectionPairing
+replaying DigitChanges.PathReduction
+replaying DigitChanges.Transfer
+replaying DigitChanges.PrimeInert
+replaying DigitChanges.LocalScale
+replaying DigitChanges.LocalAdmissible
+replaying DigitChanges.SelectionJump
+replaying DigitChanges.PrimeWeight
+replaying DigitChanges.Sharpness
+replaying DigitChanges.Selection
+replaying DigitChanges
+Project kernel replay passed.

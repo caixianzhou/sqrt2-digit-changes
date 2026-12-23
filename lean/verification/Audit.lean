@@ -25,7 +25,7 @@ run_elab do
         for ax in ← collectAxioms n do
           unless allowed.contains ax do
             throwError "Unexpected axiom {ax} in {n}"
-  unless modules == 74 && proofs > 0 do
+  unless modules == 76 && proofs > 0 do
     throwError "Incomplete verification. Found {modules} project modules"
   logInfo m!"Checked {modules} modules, {decls} constants, {proofs} theorem declarations."
   logInfo "No new axioms. Transitive dependencies confined to propext, Classical.choice, Quot.sound."
