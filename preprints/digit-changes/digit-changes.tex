@@ -1,11 +1,11 @@
 % Standalone source. Compile twice with pdfLaTeX, or once with Tectonic.
 % The accompanying Lean development is compiled separately.
 \documentclass[11pt,reqno]{amsart}
-\usepackage[a4paper,textwidth=148mm,textheight=228mm,centering,headsep=15pt]{geometry}
+\usepackage[a4paper,textwidth=148mm,textheight=234mm,centering,headsep=15pt]{geometry}
 \usepackage{amssymb}
 \usepackage[expansion=false]{microtype}
 \usepackage[unicode,hidelinks]{hyperref}
-\hypersetup{pdftitle={Digit changes in the decimal expansion of the square root of two via modular convolution},pdfauthor={Enzhe Cai},pdfkeywords={digit changes, quadratic irrationals, signed digits, modular convolution}}
+\hypersetup{pdftitle={A Lean-verified bound for digit changes of quadratic irrationals},pdfauthor={Enzhe Cai},pdfkeywords={digit changes, quadratic irrationals, signed digits, modular convolution}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -27,52 +27,52 @@
 \emergencystretch=1.3em
 \raggedbottom
 \begin{document}
-\title[Digit changes and modular convolution]{Digit changes in the decimal expansion of
-  \texorpdfstring{$\sqrt{2}$}{the square root of two}\\ via modular convolution}
+\title[Digit changes of quadratic irrationals]{A Lean-verified bound for digit changes\\ of quadratic irrationals}
 \author{Enzhe Cai}
 \address{Independent Researcher}
 \email{caixianzhou@gmail.com}
-\date{December 18, 2026}
-\subjclass[2020]{Primary 11A63, 11J68. Secondary 11B75, 05C70}
-\keywords{Digit changes, quadratic irrationals, signed digits, additive representations, convolution over finite fields}
+\date{Version 2, December 23, 2026}
+\subjclass[2020]{Primary 11A63, 11J68. Secondary 11B75, 05C70, 13P10}
+\keywords{Digit changes, quadratic irrationals, signed digits, modular convolution, hafnians, formal verification}
 \begin{abstract}
-Let $a_i$ be the decimal digits of $\sqrt{2}$ after the decimal point.
-For each fixed positive integer $P$, we prove that at least a constant
-multiple of $(\log N)^{7/2}/(\log\log N)^{9/2}$ indices $i\le N$ satisfy
-$a_i\ne a_{i+P}$, for all sufficiently large $N$. We obtain this estimate
-for the support of every bounded signed integer expansion of a fixed
-positive integral multiple of $\sqrt{2}$. Two power identities yield a
-convolution equation and a dilation law over finite fields. A local
-argument forces many jumps at each scale. Its key step combines a
-decomposition of four-term sums with a polynomial identity on six
-vertices. Paths using four distinct primes then bound the overlap of the
-resulting sets of indices. The method also applies to real quadratic
-irrationals in every fixed integer base.
-The accompanying Lean~4 development proves the signed estimate
-and both digit-change corollaries.
+We give a Lean~4 proof of a lower bound for digit changes of real
+quadratic irrationals in any fixed integer base. For each fixed shift
+$P\ge1$, the number of indices $1\le i\le N$ with $a_i\ne a_{i+P}$
+is $\gg(\log N)^{7/2}/(\log\log N)^{9/2}$. This includes the decimal
+digits of $\sqrt{2}$. Moenius obtained a stronger bound for all real
+algebraic irrationals. Our proof uses a direct induction on the precision
+of a convolution equation over $\mathbf F_p$. It yields a uniform jump
+estimate for every prime $p\ge5$ and every nonzero target. A six-vertex
+polynomial identity supplies the cancellation step. In a separate
+algebraic result we determine the ideal of relations on the weights
+of a matching imposed by the four-vertex hafnians over the integers.
 \end{abstract}
 \maketitle
 
 \section{Introduction and results}\label{sec:intro}
 
+We give a formalized proof by modular convolution. Of two earlier
+preprints by Moenius \cite{M1,M2}, the second yields a stronger result
+even for signed digits (Subsection~\ref{sec:comp}). Our proof is
+independent of both results.
+
 Write $\sqrt{2}=1+\sum_{i\ge1}a_i10^{-i}$ with $0\le a_i\le9$. We
-study the number of failures of a fixed period $P$,
+fix a positive integer $P$ and count the indices among the first $N$
+at which the digit differs from the one $P$ places later,
 \[
  U_P(N)=\#\{1\le i\le N:a_i\ne a_{i+P}\}.
 \]
-For $P=1$ this counts the changes between consecutive digits. This count distinguishes isolated nonzero digits from long runs.
-A run of nines, for example, contributes one nonzero digit at every
-position but no changes in its interior. Passing to differences of digits makes this distinction
-an issue of cancellation in a signed expansion.
+For $P=1$ this counts adjacent changes. A run of nines contributes
+no internal changes. Passing to digit differences turns this observation
+into cancellation in a signed expansion.
 
 Throughout, $N$ is a positive integer and $\log$ is the natural logarithm. Put
 \[
              \Phi(N)=\frac{(\log N)^{7/2}}{(\log\log N)^{9/2}}
              \qquad (N\ge 3).
 \]
-Constants in $\ll$ and $\gg$ are positive and absolute unless dependence
-is indicated. All assertions about sufficiently large $N$ allow the same
-parameter dependence as the corresponding bounds.
+The constants in $\ll$ and $\gg$ and the thresholds for $N$ are
+absolute except for the indicated dependences.
 
 \begin{theorem}\label{thm:main}
 Fix positive integers $u$ and $B$. For any sequence of integers
@@ -101,7 +101,22 @@ Its coefficients are bounded in terms of $P$, and its support at positive
 indices has the required size by Theorem~\ref{thm:main}.
 \end{proof}
 
-\subsection{Comparison with previous bounds}
+\subsection{Comparison with previous bounds}\label{sec:comp}
+Moenius \cite[Theorem~3.1(b) and Corollary~3.8]{M1} proved the lower
+bound of order $(\log N)^3/(\log\log N)^3$ for the support size of bounded signed
+expansions of quadratic irrationals and for fixed shifts of their
+ordinary digits. His subsequent
+preprint \cite[Theorem~1.1]{M2} proves that for any real algebraic
+irrational $\xi$ with digits $a_i$ in a fixed integer base $b\ge2$,
+any fixed $A,C>0$ and all sufficiently large $n$,
+\[
+ T_b^{(r)}(\xi,n):=\#\{1\le i<n:a_i\ne a_{i+r}\}>(\log n)^A
+ \qquad(1\le r\le(\log n)^C).
+\]
+With $n=N+1$, $r=P$, $A=4$ and $C=1$ this gives more than
+Corollaries~\ref{cor:decimal} and~\ref{cor:quadratic}.
+Both preprints preceded version~1 of this paper.
+
 Let $\nbdc(n,\xi,b)$ count the indices $1\le j\le n$ at which the
 $j$th and $(j+1)$st fractional digits of $\xi$ in base $b$ differ.
 Following Bugeaud~\cite{Bu}, Bugeaud and Evertse
@@ -119,13 +134,24 @@ Indeed, two different consecutive blocks differ in at least one and at
 most $P$ coordinates. For fixed $P$, the ratio of $\Phi(N)$ to the scale
 in \eqref{eq:BE} is $(\log N)^2/(\log\log N)^4$, which tends to infinity.
 
-The same comparison is available for the signed expansions in
-Theorem~\ref{thm:main}. Choose an integer $r\ge2$ with $B10^{-r}/9<10^{-2}$.
-If $d_i,\ldots,d_{i+r-1}$ vanish, then $10^{i-1}u\sqrt{2}$ is within
-$10^{-2}$ of an integer. Its fractional expansion begins with $00$ or
-$99$. Each change therefore requires some nonzero coefficient in the
-corresponding window, and
-$\nbdc(N-r+1,u\sqrt{2},10)\le rD(N)$.
+To see why the stronger bound is uniform over signed expansions,
+suppose $\xi=\sum_{j\ge0}d_jb^{-j}$ with integer coefficients bounded
+in absolute value by $B$. Fix $s\ge2$ with $Bb^{-s}/(b-1)<b^{-2}$.
+If $d_i,\ldots,d_{i+s-1}$ vanish, then
+\[
+ \operatorname{dist}(b^{i-1}\xi,\Z)\le B\sum_{j\ge i+s} b^{i-1-j}
+ =Bb^{-s}/(b-1)<b^{-2}.
+\]
+The ordinary digits at $i,i+1$ are then both zero or both $b-1$.
+Each nonzero coefficient belongs to at most $s$ such windows, so
+\[
+ T_b^{(1)}(\xi,N-s+2)\le sD(N).
+\]
+Taking $\xi=u\sqrt{2}$ and $b=10$ in \cite[Theorem~1.1]{M2} with
+$A=4$ already yields a stronger estimate than \eqref{eq:goal}.
+Both $s$ and the threshold are independent of the expansion.
+The same reasoning applies to the signed estimate of
+Section~\ref{sec:powers}.
 
 Support bounds for ordinary digits go back to Bailey, Borwein, Crandall
 and Pomerance~\cite{BBCP} in the binary case. In any integer base,
@@ -147,9 +173,22 @@ condition~(iii). For $\xi=u\sqrt{2}$ their support theorem
 \cite[Theorem~2.4]{KK} requires $B_0 b^n\notin\Z$ for all positive $n$,
 whereas its quadratic relation would give $B_0=-2u^2B_2\in\Z$.
 
+Goel \cite[Theorem~1.3]{Go} gives effective bounds on individual runs
+of equal digits, including a bound uniform in the base. For comparison,
+Yu \cite[Corollary~1.4(b)]{Yu1} proved a
+superlogarithmic lower bound for adjacent digit changes of $\pi$ in
+every fixed base. Darling \cite[Theorem~D]{Dar} obtained a quantitative
+bound uniform in the base. Yu \cite[Corollary~1.5]{Yu2} also treated
+the Hamming distance from the digits of $\pi$ to sequences with at most
+two distinct aligned blocks at
+each power of a fixed scale. These results concern a transcendental
+constant.
+
 \subsection{Outline}
-The obstruction from signs occurs already in the square of a sparse
-series. To exploit cancellation, we compare its square with its $p$th
+The framework of prefix residues, convolution and Frobenius
+dilation also occurs in Moenius \cite[Section~3, especially
+Lemmas~3.2 and~3.3]{M1}. We derive the two error bounds together by
+estimating integer tails. Consider first the decimal case. We compare the square of the signed series with its $p$th
 power for primes $p\equiv3\pmod8$. The truncated identities hold exactly outside a small
 set of cutoffs. Modulo $p$ they give a constant convolution and
 a change of sign under dilation by $p$.
@@ -170,22 +209,32 @@ the support. Four successive moves along sequences with distinct prime
 labels control their overlap. Section~\ref{sec:transfer} gives the extension to quadratic
 irrationals. These estimates do not imply normality.
 
+The six-vertex identity in Lemma~\ref{lem:six} raises a separate
+algebraic question. Which integer polynomials in the weights of a
+matching vanish identically modulo all four-vertex relations?
+Theorem~\ref{thm:elim} determines this ideal for matchings of any size.
+Its proof is independent of the digit estimates.
+
 \subsection{Methodology and use of artificial intelligence}\label{sec:ai}
-The author selected the problem, directed the investigation of the
-signed expansion and the convolution method, and identified the
-estimates to be audited. OpenAI's Codex and its AI agents participated
-substantially in developing the mathematical arguments, including the
-scale estimates, the four-term decomposition, the six-vertex identity
-and the counting of paths. They also assisted with literature searches,
-proof audits, the Lean implementation and the preparation and revision
-of the English text. The manuscript preparation and the parallel checks
-for this version used GPT-6 in Codex. AI agents also wrote and tested
-the Lean proofs of the main theorem and its corollaries. The final
-section describes the scope of these checks and the differences between
-the two proofs. Responsibility for the manuscript and its references
-rests with the author.
+The author chose the problem, directed the investigation of the signed
+expansion and the convolution method, and identified estimates for
+review. OpenAI's Codex and its AI agents (GPT-6) contributed substantially
+to the proofs, literature searches, verification, translations and
+writing. The agents wrote and tested the Lean code. In this revision
+they also compared the argument with Moenius's preprints and developed
+the algebraic analysis in Sections~\ref{sec:finish}
+and~\ref{sec:elim}. The final section distinguishes the formalized results
+from the written arguments. The author is responsible for the manuscript
+and references.
 
-
+\smallskip
+\noindent\emph{Version history.}
+Version~1, \href{https://hexagonmath.org/2612.04144v1}{Hexagon
+2612.04144v1}, appeared under the title
+\emph{Digit changes in the decimal expansion of $\sqrt{2}$ via modular
+convolution}. It overlooked \cite{M1,M2}. This revision corrects the
+literature comparison, gives the injective path count used in Lean
+and adds the sharpness and elimination results. The \href{https://github.com/caixianzhou/sqrt2-digit-changes/releases/tag/v2}{version~2 release} includes both manuscripts and the Lean sources.
 \section{Two power identities and their exceptional sets}\label{sec:powers}
 
 We give the argument with $10$ replaced by an integer $b\ge2$ and
@@ -295,6 +344,8 @@ Indeed, $(F+G)\star(F-G)$ vanishes outside a union of at most
 $J_M(F)+J_M(G)$ translates of the disagreement set, when restricted
 to $[0,M]$.
 
+For the quadratic Frobenius relation compare \cite[Lemma~3.3(i)]{M1}.
+
 \begin{proposition}\label{prop:mod}
 For every $p\in\cP$ there is a step function $f_p$ as above, with all
 jumps in $\{0\}\cup E$, and an $a_p\in\Fp^\times$, such that
@@ -344,6 +395,33 @@ If $a\in\Fp^\times$ and
 \end{equation}
 then $m\ge c K^{3/2}$.
 \end{theorem}
+
+\smallskip
+\noindent\emph{Comparison with the periodic step theorem.}
+For sufficiently large $p$ and nonsquare $a$, a stronger estimate follows
+from \cite[Theorem~2.1]{M2}. This is the range used in
+Section~\ref{sec:transfer}. To check the cutoffs, take
+\[
+ \lambda=p^2,\quad R_*=\fl{K/200},\quad P(X)=X^2-a,\quad A_0=2
+\]
+in that theorem. The polynomial has no root in $\Fp$, and $G$ is
+multiplicatively $\lambda$-periodic with $2m$ jumps per period.
+The function $G^{[K]}(t/p^6)$ equals $G(t)$ above its cutoff
+$p^{6-2K}$. Its convolution square disagrees with $\mathbf a$ on a
+set of measure at most $p^{6-K}$ in $[0,p^8]$, by scaling \eqref{eq:local}.
+Change the cutoff to $\lambda^{-100R_*}=p^{-200R_*}$ to obtain $F$.
+For large $K$ the two functions differ on a set of measure at most
+$p^{-200R_*}$. We may assume $m\le K^2$, so together they have
+$O(K^3)$ jumps on the interval. By \eqref{eq:lip},
+\[
+ d_{p^8}(F\star F,\mathbf a)
+ \le p^{6-K}+O(K^3p^{-200R_*})\le p^{-100R_*}=\lambda^{-50R_*}.
+\]
+The cited theorem now gives $2m>R_*^2$ for large $K$.
+Our direct induction below allows every $p\ge5$ and every $a\ne0$,
+including squares. We make no priority claim for that range.
+
+\smallskip
 
 We prove the theorem by strong induction. First we decrease the
 precision in \eqref{eq:local} while preserving information about the
@@ -744,7 +822,8 @@ $40$ different $v$ occur. Let $\cD_1$ consist of all sets represented
 in at least one short group. Then $|\cD_1|\le39Km^2\ell$.
 We classify all groups once. When analyzing a long group we keep every
 one of its original representations, even if its set also occurs in a
-short group.
+short group. Thus we discard four-element sets only from the conclusion,
+never from the data used to prove the polynomial identities.
 
 \smallskip
 \noindent\emph{From real numbers to polynomials.}
@@ -861,9 +940,14 @@ $w_{1a}$ gives $u_{ij}+u_{ik}+u_{jk}=0$. The coefficient matrix is
 the transpose of $W_{2,3}(5)$. Its integer diagonal form has entries
 $3,2,1$ of multiplicities $1,4,5$ respectively
 \cite[Theorem~2]{Wilson}. The change-of-basis matrices are unimodular,
-so $6u_{ij}=0$ over any commutative ring. Adding the equations for
-$u_{25}$ and $u_{26}$ gives $6x_3x_4Z_{56}=0$ as above. The direct
-proof of Lemma~\ref{lem:six} is independent of this observation.
+so $6u_{ij}=0$ over any commutative ring. In fact Wilson's result also
+yields the certificate by a short calculation. Use $u_{56}=b_0x_3x_4w_{56}$
+and $A_3=2b_0^2w_{34}w_{56}+4x_3x_4y_5y_6=0$ to get
+\[
+  6b_0^3w_{34}w_{56}^2=3b_0w_{56}A_3-2y_5y_6(6u_{56})=0.
+\]
+The direct elimination in Lemma~\ref{lem:six} uses only polynomial
+identities.
 \end{remark}
 
 \begin{lemma}[Avoiding forbidden subsets]\label{lem:avoid}
@@ -928,6 +1012,41 @@ The three selected weights are nonzero, in contradiction to
 \eqref{eq:cert} in $\Fp$ for $p\ge5$. This closes the induction.
 \end{proof}
 
+
+\subsection{Sharpness on six vertices}
+For comparison with \cite[Proposition~5.4]{M2}, work over a field in
+the ring with commuting variables $z_i$ and relations $z_i^2=0$.
+For $f=\sum_{i<j}w_{ij}z_i z_j$, the coefficient of
+$z_i z_j z_k z_l$ in $f^2$ is $2H_{ijkl}$.
+For degree two and the second power, the cited proposition rules out
+a sufficiently large matching if $f^2=0$, in characteristic zero or
+greater than $5$. Lemma~\ref{lem:six} uses ten equations on six vertices
+and applies in characteristic $5$ as well.
+
+\begin{proposition}\label{prop:sharp}
+For the fixed monomial $w_{12}^3 w_{34} w_{56}^2$, the integers
+annihilating it under the ten hypotheses of Lemma~\ref{lem:six}
+in every commutative ring with identity are exactly $6\Z$.
+Over the integers, dropping any one of the ten equations permits all
+fifteen weights to be nonzero. Even imposing all fifteen equations
+permits two disjoint nonzero edges.
+\end{proposition}
+\begin{proof}
+Sufficiency follows from \eqref{eq:cert}. In $\Z/6\Z$ give an edge
+weight $1$ if its endpoints have opposite parity and $4$ otherwise.
+Every pairing sum is zero. Indeed, modulo $3$ all weights are $1$,
+and modulo $2$ a four-set has either zero or two perfect matchings
+using only opposite parities. The three specified edges have weight
+$1$, proving necessity even under all fifteen equations.
+
+To omit $H_{1ijk}=0$, set $w_{1a}=1$ for $a>1$.
+Partition $\{2,\ldots,6\}$ into $\{i,j,k\}$ and its complement.
+On these five vertices use weight $2$ within parts and $-1$ across.
+The omitted sum is $6$, while every other triple meets both parts
+and gives $2-1-1=0$. Finally, take $w_{12}=w_{13}=w_{34}=1$,
+$w_{24}=-1$, and all other weights zero. The only four-set with a
+nonzero product is $\{1,2,3,4\}$, where the products cancel.
+\end{proof}
 
 \section{Returning to the integer support}\label{sec:transfer}
 
@@ -1038,6 +1157,14 @@ $p^{j+l}[A,pA)$ are also disjoint as $l$ varies. These two facts give
 all the required distinctness.
 \end{proof}
 
+The following count specializes the walk argument of Moenius
+\cite[Lemma~3.5]{M1}. In fact, applying that lemma to
+$\{\log_2 n:n\in E\}$ with $J_M=\fl{\log_2 N}$ in place of its $J$,
+$h=1$ and $A=4$ suffices. Indeed $|E|\le J_M^4$, $p\le J_M$,
+$J\ge J_M^{1/2}$, and the logarithmic error is $O(N^{-0.002})$,
+less than $2^{-J_M^{2/3}}$ for large $N$. We include a four-step
+proof which uses this error margin and gives distinct endpoints.
+
 \begin{proposition}\label{prop:paths}
 Under the assumptions at the start of this section,
 \[
@@ -1078,11 +1205,12 @@ most $N^{0.0008}$. A positive rational different from $1$ with this denominator
 bound has distance at least $N^{-0.0008}$ from $1$. Thus $Q=Q'$ for
 large $N$.
 
-Unique factorization now fixes the four distinct primes and their
-signed exponents up to order. Given an order, a point and the next
-prime determine the sequence, and the exponent determines the next
-point using its original index. There are at most $4!$ paths to any
-endpoint. Hence $|E|\ge ((J-1)/2)^4/4!\gg H^4$.
+If two paths diverge, their first different moves use the same
+prime, by the deterministic rule, and the same sequence, by disjointness.
+They choose different original positions, so the signed exponents of
+this prime differ. Neither path can use it again. Unique factorization
+therefore gives $Q\ne Q'$, contradicting equality at a common endpoint.
+Hence $|E|\ge ((J-1)/2)^4\gg H^4$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
@@ -1133,9 +1261,136 @@ in base $2$ the polynomial $3X^2-1$ meets the hypotheses of
 order $\sqrt{N}$ for adjacent changes.
 
 
+\section{Eliminating the weights outside a matching}\label{sec:elim}
+
+The identity in Lemma~\ref{lem:six} gives one relation supported on
+three disjoint edges. We now determine all relations on a matching
+when the four-vertex equations hold on every four-set. The distinction
+between ten equations and all four-sets matters here. This section
+does not enter the proof of the digit bound.
+
+For $n\ge2$ let $\mathcal R_n=\Z[w_{ij}:1\le i<j\le n]$,
+with $w_{ji}=w_{ij}$. Write $I_n$ for the ideal generated by
+\[
+ H_{ijkl}=w_{ij}w_{kl}+w_{ik}w_{jl}+w_{il}w_{jk}
+ \qquad(1\le i<j<k<l\le n).
+\]
+These are the hafnians of the principal submatrices of order four.
+Only distinct indices occur. Choose $h\ge1$ disjoint edges, with
+$2h\le n$, and label their weights $X_i=w_{2i-1,2i}$ after permuting
+the vertices. Set $\mathcal S_h=\Z[X_1,\ldots,X_h]$.
+
+\begin{theorem}[Elimination on a matching]\label{thm:elim}
+The contraction of $I_n$ to $\mathcal S_h$ is
+\begin{equation}\label{eq:elim}
+ I_n\cap\mathcal S_h
+   =\big(6X_i^3X_j^2X_k,\quad 6X_i^3X_jX_kX_l\big),
+\end{equation}
+where the indices in each generator are pairwise distinct and all
+orders are allowed. A family with too few available indices is empty.
+In particular, for $h\ge3$ the least total degree of a nonzero
+polynomial in the contraction is six.
+\end{theorem}
+
+The calculation with $2$-regular graphs below is related to the apolarity
+of the generic symmetric determinant. Shafiei
+\cite[Proposition~3.1(d)]{Sha} identifies the four-vertex hafnians
+as differential operators annihilating that determinant. Her apolar
+ideal includes other generators. For related pairing relations see
+Creutzig and Linshaw \cite[(3.5)--(3.8)]{CL}, who allow repeated
+indices, and the symplectic diagram calculus of Rubey and Westbury
+\cite[Section~2]{RW}, with loop value $-2$ in rank one. We give
+the integral argument here to distinguish the ideal generated by
+the displayed hafnians alone from these larger systems of relations.
+
+\begin{proof}
+\emph{The two families of relations.}
+Work first in $\mathcal R_n/I_n$. Lemma~\ref{lem:six}, followed by
+relabelling, gives the first family in \eqref{eq:elim}. For the second,
+take eight distinct vertices and use the notation $b_0,x_i,y_i,Z_{ij}$
+and $D_{ijk}$ of that lemma with the outer indices now in
+$\{3,\ldots,8\}$. The same equations give $b_0w_{ij}=-Z_{ij}$ and
+$D_{ijk}=0$. For any distinct outer indices $i,j,k,l$,
+\[
+ 6x_ix_jZ_{kl}
+ =2(x_jD_{ikl}+x_iD_{jkl})-(x_lD_{ijk}+x_kD_{ijl})=0 .
+\]
+Expand just $Z_{34}$ and $Z_{56}$ in
+\[
+ 6b_0^3w_{34}w_{56}w_{78}=-6Z_{34}Z_{56}Z_{78}.
+\]
+Every resulting term contains $6x_ix_jZ_{78}$ with
+$i\in\{3,4\}$ and $j\in\{5,6\}$, so all vanish. This also shows that
+for either family the equations through a single suitable vertex
+suffice.
+
+\smallskip
+\noindent\emph{Reduction to one monomial.}
+Give $w_{ij}$ multidegree $e_i+e_j$ in $\Z^n$, where the $e_i$ are
+the standard basis vectors. Each generator is multihomogeneous.
+Because the edges are disjoint, distinct monomials in $\mathcal S_h$
+have distinct multidegrees. Projecting an expression in the generators
+onto one multidegree therefore reduces the converse to
+\[
+ c X_1^{r_1}\cdots X_h^{r_h}\in I_n,\qquad
+ c\in\Z\setminus\{0\},\qquad r_i\in\Z_{\ge0}.
+\]
+The evaluation in $\Z/6\Z$ from Proposition~\ref{prop:sharp} works
+for any number of vertices and sends all $X_i$ to $1$. Hence
+$6\mid c$. Delete the vertices outside the positive support by setting
+all incident weights to zero. Every generator then either vanishes or
+remains a four-vertex generator. Relabel the remaining matching so that
+$r_1\ge\cdots\ge r_q\ge1$. For $q\le2$ the proposed membership is
+impossible. For two edges use the last integer example in the proof of
+Proposition~\ref{prop:sharp}, setting both matching weights to $1$.
+For one or zero edges use the same evaluation restricted to the
+remaining vertices.
+
+\smallskip
+\noindent\emph{All exponents at most two.}
+In $\mathcal R_{2q}$ consider the free abelian group spanned by
+monomials of multidegree $(2,\ldots,2)$. Such a monomial represents
+a loopless multigraph with every vertex of degree two. A pair of
+parallel edges is a cycle of length two. If $c(G)$ is the number of
+cycles, extend the assignment
+\[
+                        G\longmapsto (-2)^{c(G)}
+\]
+linearly. It kills the component of $I_{2q}$ in this multidegree.
+Indeed, it suffices to test a generator times a monomial of the
+complementary multidegree. The latter graph has four vertices of
+degree one and the rest of degree two, hence two paths and some
+number $d$ of cycles. One of the three pairings closes both paths
+separately, while the other two join them into one cycle. Their
+values sum to $(-2)^{d+2}+2(-2)^{d+1}=0$.
+But $X_1^2\cdots X_q^2$ has value $(-2)^q\ne0$.
+If every $r_i\le2$, multiplication by $\prod_i X_i^{2-r_i}$
+therefore contradicts the proposed membership, even with coefficient
+$c$.
+
+\smallskip
+\noindent\emph{The remaining three-edge case.}
+We have $q\ge3$ and $r_1\ge3$. If $q\ge4$ the monomial is divisible
+by one of the second family after accounting for $6\mid c$.
+If $q=3$ and $r_2\ge2$, use the first family. It remains to rule out
+$cX_1^rX_2X_3\in I_6$ for $r\ge3$.
+Project a putative expression in the generators onto multidegree
+$(r,r,1,1,1,1)$ and expand its multipliers into monomials.
+For a generator using $a$ of vertices $1,2$, the multiplier has
+total degree $2r-a$ at these two vertices and $a$ at the other four.
+At most $a$ incidences at the first two vertices can go to the other
+four. Thus the edge $12$ has multiplicity at least $r-a\ge r-2$
+in every such multiplier. Divide the polynomial identity term by term
+by $X_1^{r-2}$ in $\mathcal R_6$, before passing to any quotient.
+This would give $cX_1^2X_2X_3\in I_6$, already excluded.
+This proves \eqref{eq:elim}.
+\end{proof}
+
 \section*{Formal verification}
-The accompanying project uses Lean~4.35.0 and pins the Mathlib revision
-in \texttt{lakefile.toml}. The entry point is \texttt{DigitChanges.lean}.
+The \href{https://github.com/caixianzhou/sqrt2-digit-changes/tree/v2/lean}{Lean project for version~2} extends the
+\href{https://github.com/caixianzhou/sqrt2-digit-changes/tree/v1/lean}{archived version~1 sources}.
+It uses Lean~4.35.0 and pins the Mathlib revision
+in \texttt{lakefile.toml}. The entry point is \href{https://github.com/caixianzhou/sqrt2-digit-changes/blob/v2/lean/DigitChanges.lean}{\texttt{DigitChanges.lean}}.
 The following declarations belong to the namespace \texttt{DigitChanges}.
 \begin{center}
 \begin{tabular}{@{}ll@{}}
@@ -1188,12 +1443,23 @@ shifts overlaps it in at least four positions, since the difference
 has support at most eight. The resulting $160$ incidences exceed the
 $12^2$ ordered pairs of positions. This proves finite support and
 allows the two binary summands to be recovered coefficient by coefficient.
-The file \texttt{FourAtom.lean} proves the six-vertex identity using
-only Lean's standard library. The selection and strong induction
-arguments use Mathlib. In the path count the proof fixes the next prime
-at each branch and separates the endpoints after the first divergent
-step. This removes the factor $4!$ without changing the final exponent.
+The selection and induction arguments use Mathlib. The proof of the
+path count fixes the next prime at each branch, as in Section~7.
 
+\smallskip
+\noindent\emph{Algebra and scope.}
+The identity \texttt{FourAtom.certificate} uses only the Lean standard
+library. In the namespace \texttt{DigitChanges.Sharpness},
+\texttt{scalar\_iff}, \texttt{mod\_six}, \texttt{omit\_one} and
+\texttt{two\_edges} verify Proposition~\ref{prop:sharp}.
+The proof for eight vertices is in
+\texttt{DigitChanges.\allowbreak Eight.\allowbreak certificate}.
+These certificates give the two generating families in
+\eqref{eq:elim} by relabelling. The general ideal equality of
+Theorem~\ref{thm:elim}, in particular the converse inclusion, is a
+written proof outside the formalization. The verification log records
+a clean build and kernel replay of all 76 project modules.
+\clearpage
 \begin{thebibliography}{99}
 \bibitem{AF}
 B.~Adamczewski and C.~Faverjon,
@@ -1218,11 +1484,28 @@ Y.~Bugeaud and J.-H.~Evertse,
 Acta Arith. \textbf{133} (2008), 221--250.
 \doi{10.4064/aa133-3-3}.
 
+\bibitem{CL}
+T.~Creutzig and A.~R.~Linshaw,
+\emph{Orbifolds of symplectic fermion algebras},
+Trans. Amer. Math. Soc. \textbf{369} (2017), 467--494.
+\doi{10.1090/tran6664}. Formulas cited from
+\href{https://arxiv.org/abs/1404.2686}{arXiv:1404.2686}.
+
+\bibitem{Dar}
+M.~Darling, \emph{A uniform lower bound for digit changes of $\pi$
+in every integer base}, preprint,
+\href{https://hexagonmath.org/2612.03143v1}{Hexagon 2612.03143v1} (2026).
+
 \bibitem{Dav}
 H.~Davenport,
 \href{https://link.springer.com/book/9780387950976}{\emph{Multiplicative Number Theory}},
 3rd ed., revised by H.~L.~Montgomery, Graduate Texts in Mathematics,
 vol.~74, Springer, New York, 2000.
+
+\bibitem{Go}
+D.~Goel, \emph{The block complexity of algebraic numbers is effectively
+superlinear}, preprint,
+\href{https://hexagonmath.org/2612.01123v2}{Hexagon 2612.01123v2} (2026).
 
 \bibitem{K12}
 H.~Kaneko,
@@ -1242,11 +1525,41 @@ J. Number Theory \textbf{241} (2022), 430--449.
 \doi{10.1016/j.jnt.2022.04.002}.
 Theorem numbering follows \href{https://arxiv.org/abs/1902.05349v3}{arXiv:1902.05349v3}.
 
+\bibitem{M1}
+M.~Moenius, \emph{Digit changes and ones in expansions of algebraic
+irrationals}, preprint, December 2026. \doi{10.5281/zenodo.25216055}.
+
+\bibitem{M2}
+M.~Moenius, \emph{Algebraic irrationals have superpolylogarithmically
+many digit changes}, preprint, December 2026.
+Version~1, \doi{10.5281/zenodo.25231134}.
+Version~2, \doi{10.5281/zenodo.25284858}.
+Numbering follows version~2.
+
+\bibitem{RW}
+M.~Rubey and B.~W.~Westbury,
+\emph{Combinatorics of symplectic invariant tensors},
+Discrete Math. Theor. Comput. Sci. Proc., FPSAC 2015, 285--296.
+\doi{10.46298/dmtcs.2508}.
+
+\bibitem{Sha}
+S.~Shafiei, \emph{Apolarity for determinants and permanents of
+generic symmetric matrices}, preprint,
+\href{https://arxiv.org/abs/1303.1860v3}{arXiv:1303.1860v3} (2021).
+
 \bibitem{Wilson}
 R.~M. Wilson,
 \emph{A diagonal form for the incidence matrices of $t$-subsets vs.\
 $k$-subsets}, European J. Combin. \textbf{11} (1990), 609--615.
 \doi{10.1016/S0195-6698(13)80046-7}.
+\bibitem{Yu1}
+Y.-K.~Yu, \emph{The base-$b$ irrationality exponent of $\pi$ is one},
+preprint, \href{https://arxiv.org/abs/2612.06532}{arXiv:2612.06532} (2026).
+
+\bibitem{Yu2}
+Y.-K.~Yu, \emph{Ridout's theorem for $\pi$},
+preprint, \href{https://arxiv.org/abs/2612.11441}{arXiv:2612.11441} (2026).
+
 \end{thebibliography}
 \end{document}
 
