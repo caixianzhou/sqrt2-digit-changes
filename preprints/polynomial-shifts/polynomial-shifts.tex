@@ -1,0 +1,919 @@
+% Run XeLaTeX twice, or use Tectonic.
+\documentclass[11pt,a4paper]{article}
+\usepackage[textwidth=159mm,textheight=241mm,centering,headheight=15pt,headsep=14pt,footskip=25pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,amsthm,xcolor,fancyhdr}
+\usepackage[unicode,bookmarksnumbered]{hyperref}
+\definecolor{ink}{HTML}{192D3C}
+\definecolor{accent}{HTML}{14635F}
+\hypersetup{pdftitle={Digit mismatches under polynomial shifts},pdfauthor={Research draft},colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Digit mismatches under polynomial shifts}
+\fancyhead[R]{\small\sffamily\color{accent}Proof draft \quad 23 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\binH}[2]{\left\lfloor #1/#2\right\rfloor}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\Z}{\mathbb Z}
+\allowdisplaybreaks[1]
+\emergencystretch=2em
+\raggedbottom
+\setlength{\parskip}{1.6pt plus .5pt}
+\AtBeginDocument{\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}}
+\begin{document}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 3pt}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink}Digit mismatches of algebraic irrationals\\[4pt] under polynomial shifts\par}
+\medskip
+{\small\sffamily\color{accent}Research draft for Enzhe Cai's project \quad 23 December 2026}
+\end{center}
+\begin{abstract}
+We give a proof of a uniform lower bound for digit mismatches with a polynomially growing shift. For every fixed $A>0$ the bound $(\log N)^A$ holds uniformly for $1\le r\le N^\delta$ when $0<\delta<\rho/(\rho+(A-1)_+)$, where $\rho$ is the proportion of Galois automorphisms fixing no root. We combine an estimate for high valuations of Fermat quotients with a descent through disjoint valuation layers. We include a proof of the prime-field, integral-period case of Moenius's local theorem. Its ingredients include a bound on matchings at a fixed range of distances, a coloring argument for fibers of addition, and a reduction of nilpotence modulo a principal ideal. Lean 4 verifies these results, including arbitrary real jump locations, and separately checks quantitative bounds used in the argument.
+\end{abstract}
+
+\section{Statement and dependence on earlier work}
+Let $x$ be a real algebraic irrational of degree $d$, let $b\ge2$ be an integer and let $a_i$ be the fractional base-$b$ digits of $x$. Let $\rho$ denote the fraction of elements of the Galois group of the splitting field of the minimal polynomial of $\{x\}$ that fix none of the roots. Integer translation of the roots preserves both the degree and the permutation action, so $x$ gives the same parameters. Use natural logarithms and write $t_+=\max(t,0)$.
+\begin{theorem}\label{thm:main}
+For every real $A>0$ and every fixed
+\[
+ 0<\delta<\frac{\rho}{\rho+(A-1)_+}
+\]
+there exists $N_0(x,b,A,\delta)$ such that for every integer $N\ge N_0$,
+\[
+ \min_{1\le r\le N^\delta}U_r(N)>(\log N)^A,\qquad
+ U_r(N)=\#\{1\le i\le N\mid a_i\ne a_{i+r}\}.
+\]
+Here $r$ ranges over positive integers. One may use $1/d$ in place of $\rho$.
+\end{theorem}
+
+This includes the range $\rho/(\rho+2(A-1)_+)$ of the earlier draft \cite{Draft}, called B$^+$ there. For quadratic irrationals $\rho=1/2$. In particular the decimal expansion of $\sqrt2$ satisfies the conclusion for $A=3$ and every $0<\delta<1/5$. No endpoint is included. If $W(N)\ge1$ and $\log W(N)=o(\log N)$, the minimum for $r\le W(N)$ divided by $(\log N)^K$ tends to infinity for each fixed $K>0$, by taking $A=K+1$ and any admissible $\delta$.
+
+\paragraph{The local assertion.}
+Put $e_u=\mathbf1_{[u,\infty)}$ for $u\ge0$ and multiply right-continuous steps by the bilinear rule $e_u\star e_v=e_{u+v}$. Use $e_0$ as the unit. Only finitely many jumps on any bounded interval are needed for the steps being multiplied. Write $\|G\|_T$ for the length of the nonzero set in $[0,T)$. A polynomial evaluated on a step always uses this product.
+\begin{theorem}[Finite grid, after {\cite[Theorem 2.1]{M2}}]\label{thm:local}
+Fix integers $d\ge 2$ and $a\ge 0$. For all sufficiently large primes $p$ and integers $k$ (both thresholds depend only on $d,a$), let $q\ge4$ be any integer. Let $B\ge q^{100k}$ be an integer, and $w$ a word on $\{0,\ldots,Bq-1\}$ over $\mathbb F_p$. Count its changes $J(w)$ with the convention $w(-1)=0$. Set $g(i)=0$ for $0\le i<B$ and
+\[
+ g(i)=w(\lfloor i/q^j\rfloor)\quad(Bq^j\le i<Bq^{j+1},\quad j\ge0).
+\]
+Use the step product on the unit grid. For every $P\in\mathbb F_p[X]$ of degree $d$ having no root in $\mathbb F_p$,
+\[
+ q^{50k}\#\{0\le i<Bq^{100k+4}: P(g)(i)\ne 0\}\le Bq^{100k}
+ \quad\Longrightarrow\quad J(w)>k^a .
+\]
+\end{theorem}
+
+\begin{theorem}[Arbitrary real jump locations, after {\cite[Theorem 2.1]{M2}}]\label{thm:real}
+Fix integers $d\ge2$ and $a\ge0$. For all sufficiently large integers $R$ and primes $p$, with both thresholds depending only on $d,a$, the following holds. Let $q\ge4$ be an integer and $P$ a polynomial of degree $d$ over $\mathbb F_p$ with no root there. Let $f$ be a right-continuous $\mathbb F_p$-valued step on $(0,\infty)$ with $f(qt)=f(t)$ and finitely many jumps on $[1,q)$, counting a possible seam at $1$. Set $F=f\mathbf1_{[q^{-100R},\infty)}$, extended by zero. Then
+\[
+       \|P(F)\|_{q^4}\le q^{-50R}
+       \quad\Longrightarrow\quad \#\{\text{jumps of } f\text{ in }[1,q)\}>R^a .
+\]
+\end{theorem}
+In Theorem~\ref{thm:real} one may assume $P$ monic by dividing by its leading coefficient, which preserves the nonzero set. The case $a=0$ follows from $a=1$.
+
+\paragraph{From real jumps to the grid.}
+To deduce Theorem~\ref{thm:local}, take $R=k$. For $1\le t<q$ put $f(t)=w(\lfloor Bt\rfloor)$, then extend by multiplicative periodicity. Its cutoff $F$ at $q^{-100k}$ has values $g(i)$ on cells of width $1/(Bq^{100k})$, starting at zero. Addition of the cell locations respects the step product. Thus the count on the left of the theorem, before multiplication by $q^{50k}$, divided by $Bq^{100k}$ equals $\|P(F)\|_{q^4}$. The seam may add one jump, so the estimate with $R=k$ and exponent $a+1$ gives $J(w)+1>k^{a+1}$, which implies the claim for $k\ge2$.
+
+\paragraph{What is reproved.}
+The local assertion and much of the architecture of its proof are due to Moenius \cite{M2}. In particular we draw on the use of separated scales, decompositions into rows, complementary corners, squarefree forms and maximal simultaneous realization. We prove every needed assertion of this type below. The proof replaces the list-based decoding step by an estimate for disjoint pairs and a random coloring, controls the decomposition one column at a time, and uses two finite Ramsey arguments. The arithmetic part uses ideas of \cite{M1,M2,Draft} and a specialization of Jaswal's determinant method \cite{Jaswal}. No theorem from \cite{M1,M2} is invoked without proof. Background inputs include the Chebotarev density theorem, the prime number theorem, finite Ramsey theory and elementary finite-field theory. The local proof is independent of the digit reduction in Section~\ref{sec:arithmetic} except for the elementary step estimate \eqref{eq:arith-stability}.
+
+
+\paragraph{Comparison with previous bounds.}
+Moenius \cite[Theorems 1.1 and 1.2]{M2} obtains every fixed logarithmic power, and even an explicit growing exponent, uniformly for $r\le(\log N)^C$ with $C$ fixed. In his notation $U_r(N)=T_b^{(r)}(x,N+1)$. His prime selection requires $p\nmid b(b^r-1)$ in a prescribed interval $[X,2X]$ with $X\asymp\log N/\log\log N$. Already $r=\operatorname{lcm}(1,\ldots,\lfloor2X\rfloor)$ has $\log r=O(X)$ by Chebyshev's estimate, yet every prime $p\le2X$ coprime to $b$ has $p-1\mid r$ and hence divides $b^r-1$.
+
+For $0<A<3/2$ the conclusion for every fixed $0<\delta<1$ already follows from Bugeaud and Evertse \cite[Corollary 5.2 and \S8]{BE}. We detail the uniformity here for comparison only. Put $V=\log(N/(r+1))$ and let $V\to\infty$. Set $y=\{x\}$, $D=b^r-1$, $z=Dy$, $c_0=\lfloor b^ry\rfloor$ and $c_i=a_{i+r}-a_i$ for $i>0$. Then $z=\sum_{i\ge0}c_i b^{-i}$. List the positive indices with $c_i\ne0$ as $n_1<n_2<\cdots$ and set $n_0=0$. Irrationality makes this list infinite. Truncation at $n_j$ gives $X_j/Y_j$ with $Y_j=b^{n_j}$ and error at most $b^{1-n_{j+1}}$. These fractions are distinct since $b\nmid X_j$ for $j>0$. Liouville's inequality applied to $y$ and $X_j/(DY_j)$ gives
+$n_{j+1}\le d n_j+(d-1)r+O_{x,b}(1)$.
+
+Let $B=\sqrt{N(r+1)}$, $I=\{j:B\le n_j\le N\}$ and $u_j=(n_{j+1}/n_j-1)/2$ on $I$. The first $n_j\ge B$ is $O_{x,b}(B)$, so $I$ is eventually nonempty, $u_j\ll_{x,b}1$, and telescoping gives $\sum_{j\in I}\log(1+2u_j)\ge V/2-O_{x,b}(1)$. Set $t_0=C_0\sqrt{\log V/V}$. For $t_0\le t\le1$ and $u_j\ge t$ we have
+\[
+ |z-X_j/Y_j|\le Y_j^{-1-t},\qquad
+ Y_j>\max\{2H(z),2^{4/t}\},
+\]
+since $B/r$ and $t_0B$ tend to infinity and the absolute multiplicative height satisfies $H(z)\le b^rH(y)$. Apply \cite[Corollary 5.2]{BE} with $\varepsilon=t$, $S_1=\varnothing$, $S_2$ the prime divisors of $b$, $f_\infty=1+t$ and $f_p=-\log|b|_p/\log b$. The finite weights sum to one and $|Y_j|_p=Y_j^{-f_p}$. Each rational line accounts for at most one fraction, so $\#\{j\in I:u_j\ge t\}\ll_d t^{-3}\log(2/t)$. Integrate from $t_0$ to $1$, bounding the tail above $1$ by the count at $1$ times $\max_I u_j$. Since $|I|\le U_r(N)$,
+\[
+ V/2-O_{x,b}(1)\le 2t_0 U_r(N)+O_{x,b}\big(t_0^{-2}\log(2/t_0)\big).
+\]
+Taking $C_0$ sufficiently large yields $U_r(N)\gg_{x,b}V^{3/2}/\sqrt{\log V}$. For $r\le N^\delta$ one has $V\ge(1-\delta)\log N-\log 2$.
+
+\paragraph{Scope of the contribution.}
+Anderson's notes \cite{Anderson} already use projection modulo $p$ followed by repeated division by $p$, preserving support in an Eisenstein setting and in a quadratic prediction problem. Jaswal's \href{https://arxiv.org/abs/2612.21348}{preprint} \cite[Theorem 1.4, (1.2), and Remark 5.4]{Jaswal} gives a stronger depth bound and explicitly discusses monomials. Taking one base $b$ and $S=\lceil\log Y\rceil^3$ in (1.2) gives an upper bound $\ll_b Y\sqrt{\log\log Y}/(\log Y)^{3/2}$ for the sum in Lemma~\ref{lem:depth}. Our proof there is a specialization. The range in Theorem~\ref{thm:main} comes from combining the prime selection with a single count across disjoint valuation layers. For $A\ge3/2$ we know of no earlier uniform bound in this full range for all real algebraic irrationals. We make no claim of priority.
+
+\section{A depth estimate for a fixed base}
+We give an elementary specialization of the interpolation argument of Jaswal \cite[Theorem 1.4, (1.2), and Remark 5.4]{Jaswal}, who credits earlier ideas of Matsusaka and Bachmann. Jaswal's Theorem~1.4 is stronger. Our logarithmically growing threshold allows monomials and integer entries throughout.
+
+\begin{lemma}\label{lem:depth}
+Fix an integer $b\ge2$. For all sufficiently large integers $Y$, put $h=\lceil\log Y\rceil$ and $S=h^3$. Then
+\[
+ \sum_{\substack{Y<p\le2Y\\v_p(b^{p-1}-1)\ge S}}\log p\ll_b Y/\log Y .
+\]
+\end{lemma}
+
+\begin{proof}
+Set $d=h^2$, $K=4Yh-2S$, $W=dK=4YS-2Sd$, and $\mathcal G=\{b^\nu:0\le\nu<d\}$. The following integer matrix has $4YS$ rows and $W$ columns and is defined by
+\[
+ M_{(t,j),(g,i)}=g^{t^*}[U^j](t+U)^i,\qquad
+ t^*=\begin{cases}t+1&0\le t<2Y,\\ t&2Y\le t<4Y.\end{cases}
+\]
+Here $t,j,i$ are integers with $0\le t<4Y$, $0\le j<S$, $0\le i<K$ and $g\in\mathcal G$.
+
+First, the columns are independent over $\mathbb Q$. A nonzero dependence would give polynomials $Q_g$ of degree $<K$, with $\mathcal H=\{g\in\mathcal G\mid Q_g\ne0\}$ of size $d'>0$, such that $\sum_{g\in\mathcal H}g^{t^*}Q_g(Z)$ vanishes to order at least $S$ at $Z=t$ for every site $t$. Consider
+\[
+ \mathcal D(Z)=\det\big(g^e Q_g(Z+e)\big)_{0\le e<d',\,g\in\mathcal H}.
+\]
+Its leading coefficient is a product of nonzero leading coefficients and a nonzero Vandermonde determinant. Its degree is at most $d'(K-1)$. Whenever $t,\ldots,t+d'-1$ lie in one half of the sites, multiply each column by $g^{t^*}$ and replace one column by the sum. In row $e$ this sum vanishes to order at least $S$ at $t$ since $(t+e)^*=t^*+e$. Thus $\mathcal D$ has at least $2S(2Y-d'+1)$ zeros with multiplicities, whereas
+\[
+ d'(K-1)\le d(K-1)<4YS-2Sd+2S\le2S(2Y-d'+1).
+\]
+This proves the rank claim.
+
+Fix a nonzero $W$-row minor $D_0$. Its entries have logarithmic size at most $4Yd\log b+K\log(4Y+1)$ by the binomial theorem. The determinant expansion gives
+\[
+ \log|D_0|\le W\big(\log W+4Yd\log b+K\log(4Y+1)\big)\ll_b W Y h^2 .
+\]
+
+Let $p$ be counted in the lemma. Among the $p$ disjoint pairs of sites $(t,t-p)$ with $2Y\le t<2Y+p$, at least $p-2Sd\ge Y/2$ retain all $2S$ rows, as the minor omits just $2Sd=o(Y)$ rows. For such a pair let $M_{t,j}$ denote a row. Then
+\[
+ M_{t,j}\equiv \sum_{l=j}^{S-1}\binom lj p^{l-j} M_{t-p,l}\pmod{p^{S-j}} .
+\]
+Indeed $g^{t}=g^{t-p+1}g^{p-1}\equiv g^{t-p+1}\pmod{p^S}$, and this is the Taylor expansion at $t-p$ followed by translation by $p$. Subtract these combinations in each retained pair, keeping the rows at $t-p$ unchanged. We obtain
+\[
+ v_p(D_0)\ge (Y/2)\sum_{j=0}^{S-1}(S-j)\ge YS^2/4.
+\]
+Multiply by $\log p$ and sum over these primes. The integer $D_0$ is the same for every prime, so we obtain
+\[
+     \sum_{p}\log p \le \frac{4\log|D_0|}{YS^2}\ll_b \frac{Wh^2}{S^2}\ll Y/h .
+\]
+\end{proof}
+
+
+
+\section{Reduction from digits to the local estimate}\label{sec:arithmetic}
+
+We prove Theorem~\ref{thm:main} using Theorem~\ref{thm:local} and
+Lemma~\ref{lem:depth}. The prefix and Frobenius arguments have antecedents
+in Moenius \cite[\S3]{M1} and \cite[\S2]{M2}. We give the details here,
+including the successive Frobenius reductions. We use the disjoint
+valuation layers of \cite{Draft} and enlarge the range of auxiliary
+primes by applying the depth estimate.
+
+\subsection{A weighted supply of primes}
+
+Let \(y=x-\lfloor x\rfloor=\sum_{i\ge1}a_i b^{-i}\) and let
+\(F(X)=\sum_{i=0}^d f_i X^i\) be its primitive irreducible integral
+polynomial with positive leading coefficient \(\ell=f_d\).
+Translation by \(\lfloor x\rfloor\) preserves the action on the roots.
+Suppose that for arbitrarily large integers \(N\) we have an integer
+\(1\le r\le N^\delta\) with
+\[
+ R=\log N,\qquad L=\log R,\qquad m=1+U_r(N)\le 1+R^A .
+\]
+All estimates below are uniform in such \(r\). We use \(u_+=\max(u,0)\).
+By the strict inequality on \(\delta\) we can fix \(0<\kappa<1\)
+and \(C>0\) such that
+\begin{equation}\label{eq:arith-choice}
+ C>\frac{\delta}{\rho(1-\kappa)},\qquad
+ \alpha=\delta+C(A-1)_+<1 .
+\end{equation}
+Indeed, the limiting value of \(\alpha\) as \(\kappa\) tends to zero
+and \(C\) approaches its lower bound is
+\(\delta(1+(A-1)_+/\rho)<1\).
+
+Call a prime eligible if \(p\nmid b\ell\operatorname{disc}(F)\) and
+\(F\) has no root in \(\mathbb F_p\). The number of eligible primes
+up to \(t\) is \((\rho+o(1))t/\log t\), by the Chebotarev density
+theorem \cite{Cheb} and the prime number theorem.
+Indeed, one can use the monic integral polynomial
+\(\ell^{d-1}F(X/\ell)\), whose roots are those of \(F\) multiplied
+by \(\ell\). Away from finitely many primes, its roots modulo a prime
+above \(p\) are distinct and Frobenius acts on them by \(z\mapsto z^p\).
+Fixed points correspond precisely to linear factors, and the
+fixed-point-free elements form a union of conjugacy classes.
+In particular \(\rho\ge 1/d\). To see this, let \(Z\) count fixed roots
+for a uniform group element. Counting orbits on roots and on ordered
+pairs of distinct roots gives \(\mathbb E Z=1\) and
+\(\mathbb E[Z(Z-1)]\ge1\). Now \(Z(Z-1)\le d(Z-1)_+\) and
+\(\mathbb E[(Z-1)_+]=\Pr(Z=0)=\rho\).
+
+Partial summation gives
+\[
+ \sum_{\substack{R^\kappa<p\le R/L^5\\p\ \mathrm{eligible}}}
+        \frac{\log p}{p}
+    =\big(\rho(1-\kappa)+o(1)\big)L .
+\]
+In fact the endpoint contribution up to \(t\) is \(O(1)\), and the
+integrand is the counting function times \((\log u-1)/u^2\).
+Remove primes with \(v_p(b^{p-1}-1)>8L^3\).
+For every dyadic interval \((Y,2Y]\) meeting the range,
+\(\kappa L-\log 2\le\log Y\le L\) and
+\(\lceil\log Y\rceil^3\le 8L^3\) for large \(N\).
+Lemma~\ref{lem:depth} bounds the lost weight in each interval by
+\(O_b(1/\log Y)\), so the total lost over the \(O(L)\) intervals
+is \(O_{b,\kappa}(1)\).
+Remove also the primes with \(p v_p(r)>CR/L\). They have weight at most
+\[
+ \frac L{CR}\sum_{p\mid r}v_p(r)\log p
+      =\frac{L\log r}{CR}\le \frac{\delta L}{C}.
+\]
+By \eqref{eq:arith-choice} a weight \(\gg L\) remains. Choose any
+remaining prime \(p\). Eventually \(p>d\) and \(p\) is odd.
+
+Put \(D=b^r-1\), \(D^*=b^ND\), \(s=v_p(D^*)=v_p(D)\) and \(W=ps\).
+Since \(D\mid b^{(p-1)r}-1\) and \(b^{p-1}\equiv1\bmod p\), we have
+\[
+ s\le v_p(b^{p-1}-1)+v_p(r),\qquad
+ W\le8pL^3+CR/L\le(C+o(1))R/L .
+\]
+For the valuation inequality, raising a positive integer in \(1+p\mathbb Z\)
+other than \(1\) to a positive power prime to \(p\) preserves the
+valuation of its difference from \(1\). Raising it to the \(p\)th
+power increases that valuation by one. Both statements follow from the
+binomial expansion for odd \(p\). As \(p>R^\kappa\) and \(\log p\le L\),
+\begin{equation}\label{eq:arith-size}
+ sL=o(R),\qquad T_s=\lfloor N/p^s\rfloor=N^{1-o(1)},\qquad pL=o(R).
+\end{equation}
+
+\subsection{Integer residuals and the valuation layers}
+
+For a step \(u\) supported on the nonnegative half-line, write
+\(J_T(u)\) for the number of jumps in \([0,T)\), counting a possible
+jump at zero. Let \(\|u\|_T\) be the length of its nonzero set in
+\([0,T)\). A sequence is viewed as constant on each cell \([n,n+1)\)
+and zero to the left of zero. For integral \(T\) the norm then counts
+nonzero cells. We use the step product \(e_i\star e_j=e_{i+j}\),
+where \(e_i=\mathbf 1_{[i,\infty)}\), and \(e_0\) represents the unit.
+For sequences the jump series
+\(\sum_{n\ge0}(u(n)-u(n-1))z^n\) sends this product to ordinary
+multiplication. Simultaneous positive rescaling of the jump locations
+commutes with the product.
+
+If \(J_T(u),J_T(v)\le M_0\) and \(\deg Q\le d\), then
+\begin{equation}\label{eq:arith-stability}
+ \|Q(u)-Q(v)\|_T\le d^2(1+M_0)^d\|u-v\|_T .
+\end{equation}
+Indeed the difference of the \(i\)th powers factors into \(u-v\)
+times a sum of \(i\) products of \(i-1\) steps. Convolution with
+this factor uses at most \(i(1+M_0)^{i-1}\) translates. Translations
+are to the right, so each costs at most \(\|u-v\|_T\). We sum over
+\(1\le i\le d\). This argument works over the integers and over fields.
+
+For a positive integer \(D'\) write
+\(F_{D'}(X)=\sum_{i=0}^d f_i(D')^{d-i}X^i\). Define
+\[
+ d_0=\lfloor b^r y\rfloor,\quad d_i=a_{i+r}-a_i\ (i>0),\qquad
+ H(z)=\sum_{i\ge0}d_i b^{-i}z^i,\qquad
+ g=\sum_{i=0}^N d_i b^{N-i}e_i .
+\]
+Subtracting the expansions gives \(H(1)=Dy\). Also \(J_N(g)\le m\).
+With \(c_i=[z^i]F_D(H(z))\), each \(b^ic_i\) is integral and
+\[
+ C_n=b^n\sum_{i=0}^n c_i=-b^n\sum_{i>n}c_i\in\mathbb Z,\qquad
+ C_{n+1}=b C_n+b^{n+1}c_{n+1}.
+\]
+Indeed the series converge absolutely at \(1\) and
+\(F_D(H(1))=D^d F(y)=0\).
+Counting weak compositions in each power, using
+\(|d_0|<b^r\) and \(|d_i|<b\) for \(i>0\), gives
+\(|c_i|\ll_{F,b} b^{2dr}(1+i)^d b^{-i}\).
+Thus \(|C_n|\ll_{F,b}b^{2dr}(1+N)^d\) for \(0\le n<N\).
+Homogeneity and the jump series give
+\(F_{D^*}(g)(n)=b^{dN-n} C_n\) on these cells.
+
+Partition \([0,N)\) at zero and every positive \(i<N\) with
+\(c_i\ne0\). Each start belongs to the \(d\)-fold sumset of
+\(\{0\}\cup\{1\le i\le N:d_i\ne0\}\), padding with zeros.
+Hence there are at most \(m^d\) pieces. Within each piece the
+integer \(C_n\) multiplies by \(b\) at each step. It either vanishes
+throughout or starts with absolute value at least one. The latter
+pieces have length \(O_{F,b}(r+R)\), including the last piece. Thus
+\begin{equation}\label{eq:arith-initial}
+ E_0=\|F_{D^*}(g)\|_N\ll_{F,b}(r+R)m^d .
+\end{equation}
+
+For \(0\le j\le s\) set \(D_j=D^*/p^j\), \(Q_j=F_{D_j}\),
+\(T_j=\lfloor N/p^j\rfloor\), and
+\[
+ g_j(n)=\begin{cases}
+ g(n)/p^j & p^j\mid g(n),\\
+ 0 & p^j\nmid g(n),
+ \end{cases}
+ \qquad h_j=g_j\bmod p,\qquad E_j=\|Q_j(g_j)\|_{T_j}.
+\]
+These \(E_j\) are measured over the integers. Each \(g_j\) is a
+pointwise function of \(g\) preserving zero, hence \(J_N(g_j)\le m\).
+For \(j<s\), let \(n_j\) count jumps of \(g\) before \(N\) into
+nonzero values of valuation exactly \(j\). Every such jump starts
+a constant interval. The step \(h_j\) is a sum of at most \(n_j\)
+weighted interval indicators before \(N\), because all other
+intervals give zero. Consequently
+\[
+ \sum_{j<s}n_j\le m,\qquad J_N(h_j)\le 2n_j .
+\]
+
+For \(j<s\) the reduction of \(Q_j\) is \(\bar\ell X^d\).
+Frobenius dilates the jump series by \(z\mapsto z^p\), whence on cells
+\[
+ h_j(\lfloor n/p\rfloor)=h_j^{\star p}(n)
+ =\big(\bar\ell^{-1}h_j^{\star(p-d)}
+                    \star\overline{Q_j(g_j)}\big)(n).
+\]
+All translations on the right before \(T_j\) are sums of at most
+\(p\) jump locations from at most \(2n_j\) labels, with repetitions.
+There are at most \(B_j=\binom{2n_j+p}{p}\) corresponding multiplicity
+vectors. Each cell before \(T_{j+1}=\lfloor T_j/p\rfloor\) has \(p\)
+preimages before \(T_j\), so
+\(p\|h_j\|_{T_{j+1}}\le B_j E_j\).
+The steps \(g_j\) and \(p g_{j+1}\) differ precisely where \(h_j\ne0\).
+Since \(Q_j(p g_{j+1})=p^d Q_{j+1}(g_{j+1})\),
+\eqref{eq:arith-stability} on the shorter interval gives
+\[
+ E_{j+1}\le\big(1+d^2(1+m)^d B_j/p\big) E_j .
+\]
+Use disjoint labels for different valuation levels, even at common
+endpoints. Concatenating their multiplicity vectors gives an injection
+into vectors of length at most \(2m\) and total weight at most \(sp\),
+with the lengths fixed by the \(n_j\). It follows that
+\[
+ \prod_{j<s} B_j\le\binom{2m+W}{W},\qquad
+ E_s\le \big(1+d^2(1+m)^d\big)^s\binom{2m+W}{W} E_0 .
+\]
+This includes \(s=0\) by the empty product convention.
+
+Take \(v=(A-1)_+L+\log L\). Keeping the term of index \(W\)
+in the expansion of \((1+e^{-v})^{2m+W}\) yields
+\[
+ \log\binom{2m+W}{W}\le (2m+W)e^{-v}+Wv
+                   \le\big(C(A-1)_++o(1)\big)R.
+\]
+Here \(2me^{-v}\le4R/L\), \(W=O(R/L)\), and \(W\log L=o(R)\).
+The first factor in the bound for \(E_s\) has logarithm \(O_{d,A}(sL)=o(R)\).
+From \eqref{eq:arith-initial} we have
+\(\log(1+E_0)\le\delta R+O_{F,b,A}(L)\). Therefore
+\begin{equation}\label{eq:arith-error}
+                      E_s\le N^{\alpha+o(1)} .
+\end{equation}
+
+\subsection{Successive Frobenius maps and the cutoff}
+
+Write \(T=T_s\), \(h=h_s\), \(P=\bar\ell^{-1}\overline{Q_s}\)
+and \(q=p^{d!}\). Since \(D_s\) is invertible modulo \(p\), the roots
+of \(P\) are the roots of \(\bar F\) multiplied by \(D_s\). Thus \(P\)
+is monic, squarefree and rootless in \(\mathbb F_p\), with degree \(d\).
+We have \(J_T(h)\le m\) and \(\|P(h)\|_T\le E_s\).
+All factor degrees of \(P\) divide \(d!\), so \(P\mid X^q-X\).
+For \(0\le i\le d!\), let \(V_i\) be the remainder of \(X^{p^i}\)
+modulo \(P\). Then \(V_0=V_{d!}=X\). For \(0\le i<d!\),
+\[
+ V_i^p-V_{i+1}=P Z_i,\qquad \deg Z_i\le dp
+\]
+with the degree bound understood also for the zero polynomial.
+Let \(H_i\) count the cells \(0\le n<T\) with
+\(h(\lfloor n/p^i\rfloor)\ne V_i(h)(n)\).
+Taking the convolution \(p\)th power of their difference repeats
+each exceptional value at most \(p\) times below \(T\). The term
+\(P(h)\star Z_i(h)\) costs at most \(J_T(Z_i(h))E_s\) cells.
+Expanding \(Z_i\) gives
+\[
+ H_0=0,\qquad H_{i+1}\le p H_i+(dp+1)(1+m)^{dp}E_s.
+\]
+Iteration costs at most the factor
+\(d!\,p^{d!}(dp+1)(1+m)^{dp}=\exp(O_{d,A}(pL))=N^{o(1)}\)
+by \eqref{eq:arith-size}. Fix \(\alpha<\beta<\nu<1\).
+By \eqref{eq:arith-error}, for all sufficiently large \(N\),
+\[
+ E=\|P(h)\|_T\le N^\beta,\qquad
+ H_*=\#\{0\le n<T:h(\lfloor n/q\rfloor)\ne h(n)\}\le N^\beta .
+\]
+
+Choose a positive integer \(a>A\) and \(A/a<u<1\). Set
+\(B=\lceil N^\nu\rceil\), \(k=\lfloor R^u\rfloor\),
+\(J=100k\), \(M=q^J\), and \(T'=BMq^4\). Then \(k,p\to\infty\),
+\(\log q=O_d(L)\), \(M=N^{o(1)}\), and \(Bq^4\le T\) eventually.
+On \([1,q)\) set \(f(t)=h(\lfloor Bt\rfloor)\) and extend to
+\((0,\infty)\) by \(f(qt)=f(t)\). This right-continuous periodic step
+has at most \(m+1\) jumps per period including the possible jump at
+the seam. Cut it off below \(q^{-100k}\), writing the result as \(f_*\).
+In the variable \(i=BMt\) the cutoff becomes the integer step
+\[
+ f_B(i)=\begin{cases}
+ 0 & 0\le i<B,\\
+ h(\lfloor i/q^j\rfloor) & Bq^j\le i<Bq^{j+1},\quad j\ge0 .
+ \end{cases}
+\]
+Indeed \(f_*(t)=f_B(\lfloor BMt\rfloor)\), since block \(j\)
+corresponds to \(q^{j-J}\le t<q^{j+1-J}\).
+
+Compare \(f_B\) with \(G(i)=h(\lfloor i/M\rfloor)\).
+By rescaling, \(\|P(G)\|_{T'}\le M E\). For \(i<B\) allow every cell
+as an error. On block \(j\) with \(0\le j\le J+3\), compare the values
+of \(h\) with arguments \(\lfloor i/q^j\rfloor\) and
+\(\lfloor i/q^J\rfloor\) by successive divisions. Both arguments,
+and hence every intermediate argument, are below \(Bq^4\le T\).
+At exponent \(t\) each failed comparison arises from one of the
+\(H_*\) cells \(n=\lfloor i/q^t\rfloor\), each with at most \(q^t\)
+preimages on the entire grid. Summing over \(0\le t<J+3\) gives
+\[
+ \|G-f_B\|_{T'}\le B+(J+3)q^{J+3} H_* .
+\]
+Both steps have at most \(M_0=(J+4)(m+1)\) jumps before \(T'\).
+By rescaling and \eqref{eq:arith-stability},
+\begin{align*}
+ q^{50k}\|P(f_*)\|_{q^4}
+ &=\frac{q^{50k}}{BM}\|P(f_B)\|_{T'}\\
+ &\le\frac{q^{50k}}{BM}
+       \big(M E+d^2(1+M_0)^d(B+(J+3)q^{J+3}H_*)\big)\\
+ &\le R^{O_{d,A}(1)}
+             \big(N^{\beta-\nu+o(1)}+q^{-50k}\big)=o(1).
+\end{align*}
+Here \(q^{50k+3}=N^{o(1)}\) and \(k/\log R\to\infty\).
+Take $w(i)=h(i)$ for $0\le i<Bq$. We have $J(w)\le m$ since $Bq^4\le T$, and $B\ge M=q^{100k}$ eventually. The last display gives the error hypothesis of Theorem~\ref{thm:local}. Hence $k^a<J(w)\le m\le1+R^A$, contrary to \(ua>A\).
+This proves Theorem~\ref{thm:main}.\hfill\(\square\)
+
+
+\section{Disjoint pairs at prescribed distances}\label{sec:thin}
+
+The rest of the argument proves Theorem~\ref{thm:real}. We first give three finite counting tools. Throughout, $R$ is an integer tending to infinity, and passing to subsequences is allowed. All underlying finite sets have size $R^{O(1)}$, though their locations can be arbitrarily large or close. The number of primary coordinates, mesh cuts and successive restrictions is fixed independently of $R$. A subset of a box (a Cartesian product of finite sets) is called large if its relative size is $R^{-o(1)}$. The same word for an event refers to its probability. Restricting to a large event increases any probability by at most $R^{o(1)}$. Given finitely many losses $R^{o(1)}$, one may choose $\epsilon_R\downarrow0$ slowly enough that $R^{\epsilon_R}$ dominates their product by a factor tending to infinity. This choice may be made afresh at each trimming, after the previous losses are known. Unless otherwise specified, each successive trimming uses the normalized law on the currently retained event. Atom estimates are uniform over the indicated labels. We write $O(h)$ for a bound by a fixed constant times $h$.
+
+\paragraph{A condition on distances.}
+For a real variable $X$ and $h\ge0$ say that $X$ is \emph{thin at $h$} if there is a fixed $C\ge1$ with the following property. For every fixed $D>0$ and every $t>0$ with $t\ge Ch$, one can delete a set of probability at most $R^{-1+o(1)}$ so that no two remaining values have distance in
+\[
+                         [t,R^D t].
+\]
+The bound is uniform in $t$. A set or a list is tested with its uniform law, counting labels with multiplicity. One can always delete whole values by retaining the image of the retained labels. The condition is preserved under domination of laws by a factor $R^{o(1)}$. Changing a variable by $O(H)$, $H\ge h$, gives thinness at $H$, by using $[t/2,2R^D t]$ with a larger threshold constant. These observations apply also to the sum of two independent copies when that sum is itself thin. Thinness of a variable alone will never be used to infer thinness of its double sum.
+
+\begin{lemma}[Simultaneous dilations]\label{lem:dilate}
+Let $q\ge4$, let $\cU$ be a finite nonempty set of real numbers and $\cJ$ an integer interval of length $\asymp R$. For any fixed positive integer $k$, the function
+\[
+                 \sum_{i=1}^k u_i q^{-j_i}
+\]
+is thin at zero under the uniform law on $(\cU\times\cJ)^k$.
+\end{lemma}
+\begin{proof}
+Enlarge $\cJ$ to include $\cJ+\{0,\ldots,R-1\}$. The extended box has size $n$ at most a constant times the initial size. At any fixed forbidden band $[t,R^Dt]$ take a maximum matching of pairs of labels at such distances, with $m$ pairs. Translating all $j_i$ by $a$ gives a matching of the same size on the larger box at distances in $[t_a,R^D t_a]$, $t_a=q^{-a}t$.
+
+Cluster all $n$ labelled values by joining consecutive points separated by at most a chosen threshold. For each $a$ use the two thresholds $R^D t_a$ and $t_a/(2n)$. Matched endpoints lie in the same large cluster but in different small clusters, since small clusters have diameter less than $t_a$. In each large cluster designate a largest small cluster. At least $m$ labels are outside their designated small clusters. Split the $a$'s into $O(\log R)$ residue classes, taking the modulus large enough that $q^{\mathrm{modulus}}>2nR^D$. Within a class the pairs of thresholds are nested without overlap. Each time a label is outside the designated child, the size of its cluster drops by at least a factor two. Hence $Rm\ll n(1+\log n)\log R$. The endpoints of a maximum matching meet every forbidden pair. Deleting them from the original box gives the assertion.
+\end{proof}
+
+\begin{lemma}[Restriction to a coordinate]\label{lem:pass}
+Let $(X,Z)$ take values in $U\times V$ with atoms at most $R^{o(1)}/(|U||V|)$. Suppose
+\[
+                         Y=f(X)+g(Z)+O(h).
+\]
+If $Y$ is thin at $h$, there is a subset $U'\subset U$ with $\Prob(X\in U')\ge R^{-o(1)}$ on which $f$ with the uniform law is thin at $h$. If instead the sum of two independent copies of $Y$ is thin at $h$, the conclusion holds for the sum of two independent uniform copies of $f$ on $U'$. Both conclusions can be imposed together.
+\end{lemma}
+\begin{proof}
+Let $G$ consist of pairs with probability at least $R^{-\epsilon_R}/(|U||V|)$ with $\epsilon_R$ as above. They have total mass $1-o(1)$ and density $\alpha=R^{-o(1)}$. We need a subset $U'$ supporting $R^{-o(1)}|U||V|$ edges of $G$ such that any two of its elements have at least $\gamma|V|$ common neighbors, $\gamma=R^{-o(1)}$. To see this, put
+\[
+ \theta=\max\{\log_R(1/\alpha),(\log R)^{-1/2}\},\quad
+ l=\lceil1/\sqrt\theta\rceil,\quad
+ \gamma=R^{-(2D_1+5)\sqrt{\theta}},\qquad |U|\le R^{D_1}.
+\]
+Take the common neighborhood in $U$ of $l$ independent uniform vertices of $V$. The expected surviving edge density relative to the whole box is at least $\alpha^{l+1}$ by convexity. The expected number of surviving bad pairs, repetitions included, is at most $|U|^2\gamma^l\le R^{-5}$. Subtracting the latter count from the density proves the claim. The edge probability lower bound gives the required mass.
+
+Use $k=1$ or $2$ according to the assertion. The variable
+$\sum_{i=1}^k(f(X_i)+g(Z_i))$ on independent copies is thin at $h$. For a prescribed band there is thus a forbidden set of at most $R^{-1+o(1)}(|U||V|)^k$ labels in $G^k$ whose deletion removes all bad pairs, by the lower bound on probabilities. Put $m_0=\lceil\gamma^k |V|^k\rceil$ and let $D$ be the forbidden set. Delete from $(U')^k$ every tuple with at least $m_0/2$ forbidden extensions. This deletes at most $2|D|/m_0$ tuples, a fraction $R^{-1+o(1)}$. Two remaining tuples have at least $m_0$ common extensions by the coordinatewise bound. Together they forbid strictly fewer than $m_0$, so one common extension survives. The $g$-terms cancel in the difference. The subset $U'$ did not depend on the band or on $k$.
+\end{proof}
+
+\subsection{A coloring proof for fibers of a sum}
+\begin{lemma}\label{lem:decode}
+Suppose $A_1,\ldots,A_k$ are nonempty subsets of $H\Z$, $H>0$, thin at $H$. For each fixed $C_0>0$, after discarding a proportion $O(R^{-1/2})$ of the product, every interval of length $C_0H$ receives sums of at most a fixed number of remaining tuples. The constant may depend on $k,C_0$, the thinness thresholds and the polynomial size bounds.
+\end{lemma}
+\begin{proof}
+The case $k=1$ is immediate. Let $C$ dominate the thinness thresholds. Write $n=\max_i |A_i|\le R^{D_2}$ and choose $L=R^{D_2+3}$, $t_0>4k(C+C_0+1)H$ a fixed multiple of $H$. Partition each lattice into a fixed number of residue classes (on division by $H$), separated within a class by more than $t_0$. Work first in one coordinate, building clusters separately in each class. Aggregate proportions of deleted or marked points refer to the full coordinate.
+
+For every $j\ge0$ put $t=t_0 L^j$. Within each class take large clusters at threshold $Lt$ and small clusters at threshold $t/(4kn)$. A small cluster has diameter less than $t/(4k)$. In each large cluster $G$ choose a most numerous small child $C_G$. Use the within-cluster proportion $u=u_G=1-|C_G|/|G|$. If $u\ge R^{-1/8}$, mark the entire large cluster at $j$. Otherwise mark only those outside the chosen child, calling these marks rare.
+
+For fixed $j$, points in different children of the same cluster are at distances between $t/(4kn)$ and $nLt$. When $t/(4kn)<CH$, the class separation gives the lower bound $CH$ instead. The ratio of the upper to this adjusted lower bound is polynomial in $R$. Thinness therefore allows deleting a proportion $R^{-1+o(1)}$ to leave at most one child in each cluster. The total proportion outside the chosen children is at most this, since those children were largest. Each cluster $G$ contributes at most $R^{1/8}u_G|G|$ marked points. Thus the total proportion marked at $j$ is at most $R^{-7/8+o(1)}$.
+
+On a given point's path, keeping $j$ of one parity and reading from large to small thresholds, each successive large cluster lies inside the preceding small cluster, since $L>4kn$ eventually. At each mark the size drops by a factor at most $1-R^{-1/8}$, and at each rare mark by a factor at most $R^{-1/8}$. Hence a point has $O(R^{1/8}\log R)$ marks and $O(1)$ rare marks in all. This argument applies on every finite range and hence also to the full list. For independent uniform coordinates discard tuples where two mark lists intersect. The cost is $O_k(R^{-3/4+o(1)}\log R)$ by conditioning on one coordinate.
+
+Now fix an interval of sums and a vector of residue classes. For two distinct remaining tuples in this fiber let their largest coordinate displacement be $E$, and choose $j$ with $t\le E<Lt$. Since the sums differ by at most $C_0H$, a second coordinate has displacement at least $t/(2k)$. In both coordinates the two entries lie in the same large cluster and in different small children. Each coordinate forces at least one endpoint marked. As each tuple has at most one coordinate marked at $j$, the marks are on opposite tuples, in different coordinates. Both must be rare, since an entire marked cluster would mark both endpoints.
+
+Color each index $j$ appearing in the finite union of rare mark lists independently and uniformly by one of the $k$ coordinates. A tuple requires the color of every rare mark to equal the coordinate that bears it. These requirements have probability at least $k^{-O(1)}$ for each tuple. They are incompatible for any two distinct tuples just considered. Summing their probabilities bounds the fiber. There are only a fixed number of residue vectors.
+\end{proof}
+
+
+\section{Decomposing a sum across scales}\label{sec:rows}
+
+Fix a positive real $B\ge1$ and a finite nonempty set $S$ of real numbers with $|S|=R^{B+o(1)}$. Assume that for every fixed $k$ the sum of $k$ independent uniform points of $S$ is thin at zero. Let
+\[
+               H_0>H_1>\cdots>H_n=h>0
+\]
+be meshes with integral successive ratios, with $n$ fixed. Call the indices $1,\ldots,n$ slots. A bin at mesh $H$ is $[vH,(v+1)H)$ for $v\in\Z$. Denote its left endpoint at $x$ by $[x]_H=H\lfloor x/H\rfloor$.
+
+\paragraph{Counting conventions.}
+A family of variables on finite sets $A_i$ of sizes $R^{w_i+o(1)}$ will be called regular with weights $w_i$ if the joint probability of any tuple is at most $R^{-\sum_i w_i+o(1)}$. In particular the law is dominated by $R^{o(1)}$ times uniform measure on the product. Any projection to a subfamily is regular, as is the original family after restriction to a large event. Each marginal support must still have size $R^{w_i+o(1)}$.
+
+We will also use projections by maps acting separately on each coordinate. For any finite list of such projections, after restricting to a large event and passing to a subsequence, each projected family is regular with its own weights. Indeed, partition the images in each coordinate by dyadic sizes $[s_i,2s_i)$ of fibers in $A_i$. Choose all classes jointly on an event of probability at least $(1+\log R)^{-O(1)}$. For a given projection with $n_i$ images in the chosen classes, $s_in_i\le |A_i|$ and any projected tuple has at most $\prod_i 2s_i$ preimages. This gives the required bound $R^{o(1)}/\prod_i n_i$. Pass to limits of the logarithms to base $R$. In particular, the exponent of a selected fiber size is the difference of the original and projected weights. This argument also applies when one coordinate is itself a tuple.
+
+\paragraph{Rows.}
+A row on a nonempty set $I$ of slots consists of finite sets $A_i\subset h\Z$ for $i\in I$, with
+\[
+ |A_i|=R^{w_i+o(1)},\quad w_i\ge1,\quad \sum_{i\in I} w_i=B,
+\qquad \diam A_i=O(H_{i-1}).
+\]
+In addition, each $H_i$-bin contains at most one element of $A_i$. For some deterministic offset $c$ and fixed $C$ there must be a large subset of the product on which one can choose $Y\in S$ with
+\[
+                  |Y-c-\sum_{i\in I}X_i|\le Ch,\qquad X_i\in A_i .
+\]
+Offsets, sets and meshes may depend on $R$. A row has length $|I|$. Sample a row uniformly on its large subset with any fixed choice of witnesses. Rows on disjoint slots can be sampled independently, and their full coordinate family is regular.
+
+We record a deterministic observation. For any subset of slots occupied this way and any cut $i$, the sum of coordinates through $i$ in an interval of length $O(H_i)$ determines those coordinates up to $O(1)$ choices. Read occupied slots $a\le i$ in increasing order. After the earlier choices, the remaining terms after $a$ vary over an interval of length $O(H_a)$, so there are $O(1)$ choices for $X_a$. Constants may depend on the fixed number of slots and on the diameter bounds. In particular the fine sum in an interval of length $O(h)$ has bounded multiplicity, and any list of independently sampled row witnesses is dominated by $R^{o(1)}$ times the uniform law on the corresponding power of $S$.
+
+\begin{proposition}[Splitting a representation]\label{prop:split}
+Sample a fixed number of rows on disjoint slots independently. For a subset $U$ of their slots with $\sum_{i\in U}w_i=mB$, $m\ge1$ an integer, suppose that on a large event we are given specific random variables $y_1,\ldots,y_m$ in $S$ satisfying, for a deterministic $c$,
+\[
+                 \sum_{j=1}^m y_j=c+\sum_{i\in U}X_i+O(h) . \tag{*}
+\]
+Then along a subsequence, on a large subevent, there are rows on subsets $I_j\subset U$ with witnesses $y_j$, whose union of slots is $U$. More precisely, there are variables $Z_{ji}$ belonging to the new coordinate sets when $i\in I_j$, zero otherwise, with weights $z_{ji}$ (zero off $I_j$), such that
+\begin{align*}
+ y_j&=c_j+\sum_i Z_{ji}+O(h),&\qquad \sum_i z_{ji}&=B,\\
+ X_i&=b_i+\sum_j Z_{ji}+O(h)\quad(i\in U),&\qquad \sum_j z_{ji}&=w_i .
+\end{align*}
+All offsets are deterministic. If each slot is used just once, the witnesses satisfy $y_j=c'_j+\sum_{i\in I_j}X_i+O(h)$ and $\sum_{i\in I_j}w_i=B$.
+\end{proposition}
+
+\begin{proof}
+Set $W=mB$ and treat slots outside $U$ as zero only in (*). If we sampled $\ell$ original rows, specifying the full input sum to within $O(h)$ allows $O(1)$ complete input tuples. Specifying only the active sum leaves a further factor of at most $R^{(\ell-m)B+o(1)}$ from the inactive slots. The full sample has $R^{\ell B+o(1)}$ tuples. Write $Y_j=[y_j]_h$. Any fixed rounded tuple confines the input sum to an interval of length $O(h)$, so it has probability at most $R^{-W+o(1)}$ by the deterministic observation. Since $|S|\le R^{B+o(1)}$, the $Y_j$ are regular with weights $B$. Each $Y_j$ is thin at $h$, since the actual $y_j$ has the same atom bound $R^{-B+o(1)}$ or better and is thin at zero. In all arguments the original sample and the actual $y_j$ are retained.
+
+\smallskip\noindent
+\emph{1. The information at a cut.}
+Fix $1\le i<n$ and put $H=H_i$. Write
+\[
+ E=c+\sum_{a\le i}X_a,\qquad L=\sum_{a>i} X_a,\qquad
+ e=\sum_{a\in U,\,a\le i} w_a,\qquad p_j=[Y_j]_H.
+\]
+Here and below $E,L$ are formed only from the active inputs of (*). The possible values of $L$ have diameter $O(H)$. Write $\xi$ for the tuple of active inputs after $i$. We may restrict the possible $\xi$ to a subset of size $R^{W-e+o(1)}$ on which
+\[
+               L(\xi)+L(\xi') \text{ is thin at }h
+               \quad\text{for independent uniform }\xi,\xi'.
+               \tag{1}
+\]
+Indeed, the sum of all the original row witnesses, doubled using an independent sample, is thin at zero by the hypothesis on $S$ and the domination noted above. The undoubled sum equals $L(\xi)$ plus a function of the complementary coordinates of all original rows, including offsets, up to $O(h)$. Apply Lemma~\ref{lem:pass} with the full original box and restrict to the large event it provides. In this application the original coordinates, including those outside $U$, are still regular even after previous restrictions. If $\xi$ is empty the claim is immediate.
+
+Project the $Y_j$ to the $p_j$ by the counting convention, retaining the selected fiber classes. Let $d_j$ be their weights. Each selected prefix has a full fiber of size $R^{B-d_j+o(1)}$ in the sets used for this projection. The uniform laws on the selected prefix sets are thin at $H$ after trimming prefixes of probability less than $R^{-d_j-\epsilon_R}$. Indeed the trimmed mass is $o(1)$ and on the remainder uniform probability is dominated by $R^{o(1)}$ times the marginal. This reasoning also furnishes thin uniform sets for the fine $Y_j$.
+
+Use Lemma~\ref{lem:decode} first on the fine $Y_j$ and then on the prefixes. The lemma's discarded mass remains negligible by regularity. We may perform the fine application once at the outset, so its fiber bound holds on every later event. For the fine decoder use interval length $2(C_*+m+1)h$, where $C_*$ bounds the error in (*) in units of $h$. For prefixes use twice the sum of the diameter bound on $L$ in units of $H$, $C_*$ and $2m+1$, times $H$. A prefix tuple fixes $E$ to $O(H)$ because $L$ has diameter $O(H)$, and so permits only $O(1)$ early input tuples. Conversely a fixed early input tuple confines $\sum p_j$ to length $O(H)$, hence permits only $O(1)$ surviving prefix tuples. Both supports have their regular sizes, so
+\[
+                           \sum_j d_j=e .
+\]
+For each prefix tuple retain a most frequent compatible early tuple, losing only a bounded factor. Thus $E=E(p)$ is a function of the prefix tuple $p$ on the retained event.
+
+\smallskip\noindent
+\emph{2. Additive dependence on the prefixes.}
+We prove that, on a large subevent, there are functions $A_{ji}$ of one prefix each such that
+\[
+                       E(p)=\sum_j A_{ji}(p_j)+O(h).             \tag{2}
+\]
+Use the box of the full fine fibers over the selected prefixes, of size $R^{W+o(1)}$. Mark fine tuples $Y$ occurring on the current event with probability at least $R^{-W-\epsilon_R}$ under its normalized law. Their total probability is $1-o(1)$ and their box density $\alpha$ is $R^{-o(1)}$. Assign each marked tuple one compatible $\xi$. Conditional on any fixed prefix tuple, draw the fine coordinates independently and uniformly in their full fibers. For a fixed $\xi$, the probability of being marked and assigned that $\xi$ is at most
+\[
+                              R^{-(W-e)+o(1)} .                  \tag{3}
+\]
+Indeed the denominator is the product of the fiber sizes and the numerator is bounded by the fine decoder, since the sum is within $O(h)$ of $E(p)+L(\xi)$. This bound is for a subprobability. It involves no division by the density of marked tuples in these fibers.
+
+Draw three independent uniform values in each fine coordinate of the box. With probability at least $\alpha^{3^m}$ all $3^m$ corners are marked. To see this, start with one sample in each coordinate and replace one coordinate at a time by three independent samples. Conditional on the other samples, the probability of all required successes is cubed, and Jensen's inequality gives the bound.
+
+Condition next on all the drawn prefixes, before requiring any successes. Consider two corners $a,b$ differing in every coordinate and two other corners $a',b'$ obtained by swapping any of the paired levels. Their fine coordinate sums agree in pairs. On marked corners this implies
+\[
+ E(p^a)+E(p^b)-E(p^{a'})-E(p^{b'})
+    = L(\xi^{a'})+L(\xi^{b'})-L(\xi^a)-L(\xi^b)+O(h).
+\]
+The left side is fixed by the prefixes. Undefined prefix tuples cannot occur on a fully marked grid. If its absolute value exceeds a sufficiently large multiple of $h$, the two double sums on the right have distance in a prescribed factor-four band. For each complementary pair separately the samples are independent given the prefixes, so (3) dominates their joint subprobability by $R^{o(1)}$ times the uniform law on the pair of retained suffix sets. Thus (1) bounds the probability of a forbidden deletion by $R^{-1+o(1)}$. No independence between the two pairs is required. Summing over the fixed menu of comparisons shows that on a set of probability at least $\alpha^{3^m}/2$ all corners are marked and all these differences are $O(h)$.
+
+On such a grid move from the all-$1$ corner to the all-$2$ corner one coordinate at a time. Compare a switch in coordinate $j$ with the same switch when all other coordinates have level $3$. These are complementary comparisons, since during the move all other levels belong to $\{1,2\}$. Thus
+\[
+ E(p^2)=E(p^1)+\sum_j
+      \big(E(p_j^2,p_{-j}^3)-E(p_j^1,p_{-j}^3)\big)+O(h).
+\]
+Freeze levels $1,3$ by averaging. The surviving level-$2$ tuples have box density $R^{-o(1)}$ and are marked, so their probability under the current law is $R^{-o(1)}$. This proves (2), with constants absorbed and functions rounded to $h\Z$. Repeat for all cuts, keeping the previous conclusions.
+
+\smallskip\noindent
+\emph{3. Columns of the decomposition.}
+Use $p_{ji}=[Y_j]_{H_i}$, $A_{j0}=0$ and $A_{jn}=Y_j$ on the final prefix. Put
+\[
+          Z_{ji}=A_{ji}(p_{ji})-A_{j,i-1}(p_{j,i-1}).
+\]
+Then $\sum_i Z_{ji}=Y_j$ and $\sum_j Z_{ji}=X_i+c_i+O(h)$ with a deterministic $c_i$, by subtraction of (2), using (*) at the last cut. This includes the one-slot case. Each $Z_{ji}$ is a function of $Y_j$ alone. At each cut the sum of the remainders $Y_j-A_{ji}$ varies over length $O(H_i)$. For the initial cut this uses the diameter of the whole input sum, and at the final cut the remainders vanish. Project each remainder to its $H_i$-bin and impose regularity across $j$ as above. Given all but one of these bins, the remaining one has only $O(1)$ choices. Regularity forces every such bin support to have size $R^{o(1)}$. Freeze all these bins simultaneously on a large event. Consequently
+\[
+                  \diam\,\supp Z_{ji}=O(H_{i-1}).                 \tag{4}
+\]
+
+Project separately for each column, obtaining regularity across $j$ with weights $z_{ji}\ge0$. The slot variable $X_i$ is thin at $h$ after restriction to a large event by Lemma~\ref{lem:pass} applied to its original row with the other coordinates as complement. For an inactive slot this holds trivially. Thus the column sum is thin at $h$. Apply Lemma~\ref{lem:pass} again within the regular column, once for each entry, with the other entries as complement. Restrict to the resulting large events. Each entry now ranges over a set thin at $h$ under its uniform law, since any subsequent support shrinks by at most a subpower factor. Apply Lemma~\ref{lem:decode} to the column. Each value of $X_i$ allows only boundedly many surviving column tuples. Therefore
+\[
+                     \sum_j z_{ji}\le w_i,
+\]
+where inactive weights are zero. In the reverse direction the full array determines the $Y$-tuple, with atoms at most $R^{-W+o(1)}$. The product of all the entry sizes must have exponent at least $W$. Summing the column bounds gives equality in every column and regularity of the full array. Each row has sum of weights at least $B$ because it determines $Y_j$, hence exactly $B$.
+
+If $z_{ji}<1$, the uniform deletion allowed by thinness removes fewer than one element for large $R$. Any two values at distance at least the threshold constant times $h$ would contradict this by taking that distance as $t$. The entry thus has $O(1)$ possible lattice values and weight zero. Freeze all such entries on a large event. Keep their fixed values until the end of the argument, then absorb them into the offsets.
+
+\smallskip\noindent
+\emph{4. Resolution inside a slot.}
+For a positive entry, an $H_i$-bin of $Z_{ji}$ and all the earlier entries in its row determine $Y_j$ up to $O(H_i)$ by (4). To show that the correct weight is visible already at $H_i$, write $d_{ji}$ for the weight of $p_{ji}$ and take $d_{j0}=0$, $d_{jn}=B$. Each prefix $p_{ji}$ determines all entries through $i$, by nesting of the meshes. Hence
+\[
+           d_{ji}\ge\sum_{a\le i} z_{ja}.
+\]
+Summing over $j$ gives equality by Step 1 and the column equalities, so $z_{ji}=d_{ji}-d_{j,i-1}$. A given $H_i$-bin of $Z_{ji}$ and a previous prefix $p_{j,i-1}$ place $Y_j=A_{j,i-1}+Z_{ji}+(Y_j-A_{ji})$ in an interval of length at most $2H_i$, by the frozen remainder bins. Thus the probability of any given entry bin is at most
+\[
+                 O(1)R^{d_{j,i-1}+o(1)}R^{-d_{ji}+o(1)}
+                         =R^{-z_{ji}+o(1)} .
+\]
+At the first slot only the constant $A_{j0}$ is needed. Discard values of each entry with probability below $R^{-z_{ji}-\epsilon_R}$. Each remaining bin now has $R^{o(1)}$ possible values. Number these values within their bins and freeze the ranks jointly on a large event. The resulting entry sets satisfy the one-point condition. Each output row has a large subset of its product realized, by regularity, with the required $S$-witnesses. One can also make each actual $y_j$ a function of its row coordinates on the subevent. Discard values of $y_j$ with mass below $R^{-B-\epsilon_R}$ at cost $o(1)$, using $|S|=R^{B+o(1)}$. Each $Y_j$ now has only $R^{o(1)}$ possible lifts, by its atom bound. Number them within each bin and freeze the ranks jointly. The row coordinates determine $Y_j$ with the frozen entries restored. Every active input slot occurs by the column equalities. When it occurs once its entry is the original input up to a fixed translation and $O(h)$. This proves all assertions.
+\end{proof}
+
+
+\section{A matching bound for squarefree forms}\label{sec:nil}
+
+For a finite set $V$ and a field $K$, write
+\[
+ \mathcal R(V)=K[z_v\mid v\in V]/(z_v^2\mid v\in V),
+ \qquad z_I=\prod_{v\in I}z_v .
+\]
+The variables commute, and the monomials $z_I$ with $I\subseteq V$ form a basis.
+A matching of a homogeneous form $f=\sum_{|I|=r}a_I z_I$ is a family of
+pairwise disjoint $r$-sets with nonzero coefficient. The matching question
+arises in \cite[\S5]{M2}. We give a proof here using only finite Ramsey
+theory and elementary linear algebra.
+
+\begin{lemma}\label{lem:nil}
+For integers $r\ge1$ and $d\ge2$ there are integers $M(r,d)$ and $p_0(r,d)$
+such that for any field $K$ of characteristic zero or characteristic
+$p>p_0(r,d)$, a homogeneous form $f\in\mathcal R(V)$ of degree $r$ with a
+matching of size at least $M(r,d)$ satisfies $f^d\ne0$. One may take
+$p_0(r,d)=d^{2^{r-1}}$.
+\end{lemma}
+
+\begin{proof}
+\emph{Complete families of transversals.}
+We first prove a sufficient condition in degree $s\ge1$ and exponent
+$e\ge2$. Suppose that the characteristic is zero or exceeds $e^{2^{s-1}}$.
+For some $T(s,e)$ it suffices that there are $s$ disjoint parts of size
+$T(s,e)$ and that every set formed by choosing one vertex from each part
+has nonzero coefficient in the degree-$s$ form $F$. Other coefficients
+are arbitrary. In degree one take $T(1,e)=e$, since the coefficient on
+the $e$ chosen vertices in $F^e$ is $e!$ times the product of the linear
+coefficients.
+
+For $s\ge2$, set
+\[
+ t=T(s-1,e^2),\qquad D=2^{(s-1)t},\qquad T(s,e)=\max\{t,eD+1\}.
+\]
+Keep the first part $I$ and $t$ vertices from each remaining part, the
+latter vertices forming a set $S$. Set all other variables to zero. With
+coefficients in $\mathcal R(S)$ write the restricted form as
+\[
+ F=A+\sum_{i\in I}z_i B_i+\sum_{\substack{J\subseteq I\\ |J|\ge2}} z_J C_J .
+\]
+Suppose $F^e=0$. The constant term in the $I$-variables gives $A^e=0$.
+Modulo the ideal $(A)$, the coefficient of $z_J$ in $F^e$ for any
+$e$-set $J\subseteq I$ is $e!\prod_{i\in J}B_i$, since each of the $e$
+factors must contribute exactly one $I$-variable. Thus
+$\prod_{i\in J}B_i\in(A)$.
+
+Choose a basis from the list of the $B_i$ for its linear span over $K$.
+Remove the indices chosen and iterate, taking $e$ bases in all. Each
+basis has at most $D=\dim_K\mathcal R(S)$ elements, so some index $i_0$
+remains. Its coefficient $B=B_{i_0}$ lies in the span of each of the $e$
+bases. In $B^e$ expand one copy according to each basis. Their index sets
+are disjoint, so every product belongs to $(A)$. It follows that
+$B^{e^2}=0$, since $A^e=0$. On the other hand $B$ has degree $s-1$ and
+all its transversal coefficients on the remaining $s-1$ parts are nonzero.
+The characteristic bound is precisely $(e^2)^{2^{s-2}}=e^{2^{s-1}}$,
+so induction gives $B^{e^2}\ne0$, a contradiction.
+
+\emph{From a matching to transversals.}
+Order the edges of a matching as blocks and label the positions of each
+block by $1,\ldots,r$. For $1\le j\le r$, color every increasing $j$-tuple
+of blocks by the list of zero or nonzero statuses of all the following
+coefficients. Choose nonempty subsets $A_1,\ldots,A_j$ of the $r$ labels
+with $\sum_\ell |A_\ell|=r$ and take precisely the indicated positions
+in the respective blocks. The list is finite with length bounded in terms
+of $r$. By successive applications of the finite Ramsey theorem, an
+initial size $M(r,d)$ suffices to obtain
+\[
+ L=\max_{1\le j\le r} j T(j,d)
+\]
+blocks on which these colors are constant for each $j$. Indeed, one may
+determine the necessary sizes backwards using the finite color counts.
+
+Let $s$ be the largest $j$ with a nonzero pattern on these blocks. At
+least the one-block pattern is nonzero by the matching assumption.
+Choose a nonzero pattern $(A_1,\ldots,A_s)$ and take $s$ successive parts,
+each of $T(s,d)$ blocks. From every block $i$ in part $\ell$ keep just
+the positions labelled by $A_\ell$, calling this nonempty set $V_i$.
+For $J$ in the power set of the block indices $I$ put $V(J)=\bigcup_{i\in J} V_i$. Form the polynomial
+\[
+ H=\sum_{\substack{J\subseteq I,\ |J|=s\\ |V(J)|=r}}
+     a_{V(J)}\,z_J \ \in\mathcal R(I).
+\]
+Every transversal has nonzero coefficient, so the preceding argument
+gives $H^d\ne0$. Choose a set $U\subseteq I$ of size $sd$ with
+$[z_U]H^d\ne0$. A contributing ordered partition shows that
+$V_U=V(U)$ has size $rd$.
+
+Every nonzero term contributing to $[z_{V_U}]f^d$ partitions $V_U$ into
+$d$ edges, each meeting at most $s$ blocks by maximality. Since the
+edges together meet all $sd$ blocks, each meets exactly $s$ and no block
+is shared. Thus each edge consists of whole sets $V_i$. The ordered
+partitions contributing nonzero products correspond bijectively to those
+for $[z_U]H^d$, preserving the products. Consequently
+$[z_{V_U}]f^d=[z_U]H^d\ne0$.
+\end{proof}
+
+
+
+\section{Selecting jumps and scales}\label{sec:setup}
+
+Suppose Theorem~\ref{thm:real} fails for some $d,a$. An instance satisfies the hypotheses and the residual bound. Let $Q$ be its jump count. We impose no upper bound on $Q$ in this definition. Counterexamples have $Q\le R^a$ and exist with $R,p$ arbitrarily large together. For $R\ge d$, $Q\ge1$ since a constant $c$ gives $P(F)=P(c)\ne0$ above $dq^{-100R}$.
+
+Let $\sigma$ be the infimum of the exponents $s$ for which instances with $Q\le R^s$ exist with $R,p$ arbitrarily large together. Then $0\le\sigma\le a$. For each $j\ge1$ choose $R,p\ge j+d+2$ with $\log_R Q\le\min\{a,\sigma+1/j\}$. If the minimum is $a$, use a counterexample. Otherwise the choice follows from the infimum. Every $s<\sigma$ is eventually a strict lower bound for the exponent on all instances. Thus along the chosen sequence
+\[
+                         Q=R^{\sigma+o(1)},\qquad B=1+\sigma .
+\]
+In this section and the next all data are taken along this sequence or subsequences thereof. Implicit constants never require $q$ to be bounded.
+
+\subsection{Groups separated at coarse resolution}
+Set $D=\lfloor R/(\log R)^2\rfloor$. Choose $z$ at the midpoint of a longest interval of constancy within $[1,q)$ and examine $[z,qz)$. Both end portions are constant on length at least $(q-1)/(2(Q+1))>q^{-D}$, and the end values agree. Join successive jumps in this rotated period when their gap is at most $q^{-D}$. Move every group to its first point with the sum of its jump masses, removing zero sums, and repeat multiplicatively. This gives a periodic step $f'$ with the same initial value at $z$. Its jumps are exactly the surviving groups. The total modification on $[z,qz)$ has length at most $Qq^{-D}$. On all periods meeting $(0,q^4)$ the geometric sum gives length $O(Qq^{4-D})$.
+
+For $R'=\lfloor D/200\rfloor$ let $F'$ be its cutoff at $q^{-100R'}$. Then $\|F-F'\|_{q^4}\le q^{-100R'}+O(Qq^{4-D})$. Both steps have $R^{O(1)}$ jumps below $q^4$, whence \eqref{eq:arith-stability} gives
+\[
+ \|P(F')\|_{q^4}\le q^{-50R}
+       +R^{O(1)}(q^{-100R'}+Qq^{4-D})\le q^{-50R'}
+\]
+eventually, since $q\ge4$. Write $Q'$ for the number of surviving groups. The new instances have $\log R'/\log R\to1$. The lower bound defining $\sigma$ applies without requiring $Q'\le(R')^a$. Since $Q'\le Q$, we obtain $Q'=R^{\sigma+o(1)}$. They are separated from every outside jump by at least $q^{-D}$ in the original rotated period, including across its boundaries by the end portions. Rescale them by $q^{-2}$ into $[q^{-2},1]$. Every copy under a subsequent dilation by $q^{-j}$ has isolation at least $q^{-j-D-2}$.
+
+\subsection{One fine mesh}
+Take $h=q^{-3R}$ and fix an integer $K>10(d+2)(a+3)$. Use the jumps of $F$ in $[0,q^4)$, with the jump at the cutoff if present. Their number $M$ is $O(R(Q+1))=R^{B+o(1)}$ as an upper bound. On this entire list join consecutive jumps at gaps at most $hR^{-K}$. Replace each cluster by its first point carrying the total mass. Let $S$ consist of the points whose mass $\mu(y)$ is nonzero. Distances between points of $S$ exceed $hR^{-K}$. Each original jump moved by at most $MhR^{-K}$.
+
+Let $n$ be any fixed positive integer. Take $n$ successive intervals of integer exponents $j$ in $[R/4,R/2]$, each of length $\gg_n R$, with gaps $\gg_n R$. Take $H_0=1$, $H_n=h$, and $H_i=q^{-t_i}$ at integer midpoints $t_i$ of the intermediate gaps. For the $i$th interval retain exponents divisible by $4$. For an explicit choice put $\ell=\lfloor R/(32n)\rfloor$. In slot $i+1$ for $0\le i<n$, use the $\ell$ exponents
+\[
+       j=4(\lfloor R/16\rfloor+1)+8i\ell+4v,\qquad 0\le v<\ell.
+\]
+The intermediate cuts bisect the gaps between the last and first retained exponents of adjacent slots. For each such $j$ and each surviving coarse group, its copy just constructed lies strictly above the cutoff and consists of whole fine clusters. Indeed its isolation $q^{-j-D-2}$ greatly exceeds $hR^{-K}$. At least one of those clusters has nonzero mass. Select one such point of $S$ per copy. There are exactly $\ell Q'=R^{B+o(1)}$ selected points per slot, all in $[0,H_{i-1})$, separated by more than $10H_i$. At a common exponent this follows from isolation, and at distinct exponents from the disjoint ranges $[q^{-j-2},q^{-j}]$. Thus $|S|=R^{B+o(1)}$. Rounding these points down to the $h$-lattice gives a one-slot row for each slot with the original points as witnesses. No condition on pairwise distances inside a coarse group is necessary.
+
+Every $y\in S$ has a representation $u q^{-j}$ with $u$ in the set of jump locations of $f$ in $[1,q)$ augmented by $1$, and $-4\le j\le100R$. Fix one such label per point. Independent uniform $k$-tuples of $S$ have label law dominated by $R^{o(1)}$ times the uniform law on the full label box, for every fixed $k$. Lemma~\ref{lem:dilate} proves the thinness assumptions of Section~\ref{sec:rows}. Also, for any fixed $c>0$ there are at most $O_c(Q+1)=R^{B-1+o(1)}$ elements of $S$ above $c$, as only boundedly many periods contribute.
+
+We will need a further property of this same $S$. For any $Z$ with $3h<Z<1/2$, one can find
+\[
+             t_-\in[Z-2h,Z-h],\qquad t_+\in[Z+h,Z+2h]
+\]
+such that $P(F)(t_-)=P(F)(t_+)=0$ and replacing every jump by its cluster start does not move any sum of at most $d$ jumps across either endpoint. Indeed, the error length is $q^{-50R}=o(h)$ as an upper bound, and deleting neighborhoods of radius $2dMhR^{-K}$ around all the original sums costs $O_d((1+M)^{d+1}hR^{-K})=o(h)$. The combined length is at most $h/R$ for large $R$. Indeed $M+1\le R^{a+3}$ and $8d(d+1)(M+1)^d M\le R^{K-1}$, so the two contributions are each at most $h/(2R)$. All sums use nonnegative locations, so jumps at or above $q^4$ are irrelevant. Subtraction of the endpoint values, followed by grouping at the new locations, gives for $P(T)=\sum_{e=0}^d P_e T^e$
+\begin{equation}\label{eq:test}
+ \sum_{e=1}^d P_e
+  \sum_{\substack{(y_1,\ldots,y_e)\in S^e\\
+                  t_-<y_1+\cdots+y_e\le t_+}}
+     \prod_{j=1}^e\mu(y_j)=0.
+\end{equation}
+In fact each power expands over ordered tuples, and within each cluster the jump masses sum before multiplication. This proves the identity even when the cluster contains cancellations.
+
+
+\section{Excluding a polynomial number of jumps}\label{sec:finish}
+
+\subsection{A collection of rows of maximum length}
+Enlarge $M(r,d)$ from Lemma~\ref{lem:nil} to at least $d$ if necessary. Put $b_0=\lfloor B\rfloor$ and $L_*=\max_{1\le r\le b_0} r M(r,d)$. Use the preceding construction with $n$ large enough that any two-coloring of the subsets of sizes $1,\ldots,b_0$ has $L_*$ indices homogeneous for each size separately. This is a finite succession of the usual finite Ramsey theorem.
+
+For each such subset of the $n$ slots, in a fixed order, ask whether some further subsequence admits a row on precisely that subset, in the sense of Section~\ref{sec:rows}. If yes, pass to such a subsequence with the row and color the subset red. Otherwise color it blue. Red rows persist, and a blue set cannot admit a row on a later subsequence. In particular all singletons are red. On the homogeneous set let $r$ be the largest red size. Select $M(r,d)$ pairwise disjoint $r$-sets there and fix corresponding rows. Let $V$ be their union. No longer row on a subset of $V$ is possible on any further subsequence, since the length of any row is at most $b_0$.
+
+Sample these rows independently as in Section~\ref{sec:rows}. For $I\subset V$ put $X_I=\sum_{i\in I}X_i$ and $w(I)=\sum_{i\in I}w_i$. Call an $r$-set of weight $B$ an edge and a $dr$-set of weight $dB$ a test. The separation and splitting results give two useful facts about these sets.
+\begin{enumerate}
+\item For every fixed $C$, uniformly in $u\in\mathbb R$,
+\[
+                \Prob(|X_I-u|\le Ch)\le R^{-w(I)+o(1)}.        \tag{5}
+\]
+This follows directly from the deterministic observation about separated slots and regularity of the original sample.
+\item If on a large event a test $U$ admits $y_1,\ldots,y_d\in S$ with $\sum_j y_j=X_U+c+O(h)$ for a deterministic $c$, then on a large subevent along a subsequence there is a partition $U=I_1\sqcup\cdots\sqcup I_d$ into edges with $y_j=X_{I_j}+c'_j+O(h)$ for deterministic $c'_j$. Indeed, Proposition~\ref{prop:split} gives $d$ rows, each on at most $r$ slots. Since they cover $dr$ slots they have no common slots and all have length $r$.
+\end{enumerate}
+
+\subsection{Comparing candidates}
+Give each edge a fixed finite list, possibly empty, of deterministic offsets. A candidate at one of these offsets is a point $y\in S$ within $Ch$ of $X_I$ plus the offset, with $C$ fixed. For a test $U$ form a list of offsets by adding the offsets in an ordered partition of $U$ into edges, taking all choices from their lists. A candidate tuple is an ordered $d$-tuple in $S^d$ with sum within $(dC+3)h$ of $X_U$ plus a test offset. The following statements hold simultaneously outside an event of probability $R^{-1+o(1)}$ as an upper bound.
+\begin{enumerate}
+\item Each edge has at most one candidate point over its entire list.
+\item For each test, sums of any two candidate tuples differ by less than $h/2$.
+\item No sum of fewer than $d$ elements of $S$, including the empty sum, meets the same test tolerance. Every entry of every candidate tuple lies in $[100h,1/(10d)]$.
+\item Distinct edges never share a candidate.
+\end{enumerate}
+
+Here are details of the bounds. In the first assertion, for two fixed offsets let $D$ be their absolute difference. Distinct candidates would be at distance greater than $hR^{-K}$ and within $2Ch$ of $D$. More generally, with distance lower bound $u>0$ and individual tolerance $H$, use
+\[
+          t=\max\{u,D-2H\},\qquad [t,(1+4H/u)t].
+\]
+Indeed the distance lies between $t$ and $D+2H\le t+4H$. For points take $u=hR^{-K}$ and $H=Ch$, so the ratio is polynomial in $R$. Thinness at zero deletes at most $R^{B-1+o(1)}$ points to exclude that distance band. One of the candidates must be deleted, at a cost $R^{-1+o(1)}$ by (5). The second assertion uses the same argument on the uniform list $S^d$ of sums, with lower threshold $h/2$ and tolerance $(dC+3)h$. A deleted tuple costs $R^{-dB+o(1)}$ and their number is at most $R^{dB-1+o(1)}$.
+
+For the third assertion, fixing at most $d-1$ points and using (5) costs at most $R^{-B+o(1)}$ after summation. The same bound covers a very small entry by increasing the tolerance by $100h$. A large entry has only $R^{B-1+o(1)}$ possibilities as an upper bound, giving a total cost $R^{-1+o(1)}$. For the fourth assertion, select $i$ in the symmetric difference of the two edges. Once the other coordinates are given, a common candidate would confine $X_i$ to an interval of length $O(h)$ by subtraction. Such an interval contains only $O(1)$ choices. Counting other coordinates against the joint atom bound costs $R^{-w_i+o(1)}$ with $w_i\ge1$. The offsets may vary with $R$ and are fixed before sampling. List lengths, tolerance multipliers and the numbers of edges and tests are uniformly bounded. This proves the claims without conditioning on any candidate event.
+
+\subsection{Maximality and the endpoint test}
+Call a family of edges realizable if along a subsequence one can choose a single deterministic offset per edge and a fixed tolerance so that simultaneously all edges have candidates on a large event. The originally sampled edges are realizable. Fix a realizable family $\cA$ of largest cardinality containing them, with its offsets and event. Remove the exceptional event just estimated. At each remaining sample let $y_I$ be the candidate of $I\in\cA$. In the squarefree ring over $\mathbb F_p$ put
+\[
+                        f_*=\sum_{I\in\cA}\mu(y_I)z_I .
+\]
+By Lemma~\ref{lem:nil}, $f_*^d\ne0$ for large $R$, since $p\to\infty$ and the original matching is present. Choose a test $U$ with nonzero coefficient and one contributing ordered partition $\pi$. Such a support is a test by additivity of weights on disjoint edges. There are only a fixed number of choices, so after passage to a subsequence one can fix $U,\pi$ on a large event. Put $Z=\sum_{I\in\pi}y_I$ and let $c$ be the sum of the corresponding offsets.
+
+By the comparisons, $100dh\le Z\le1/10$. Apply \eqref{eq:test} at $Z$. Every tuple in its interval is within the test tolerance because $|Z-X_U-c|\le dCh$. There are no lower-degree terms. Every ordered partition of $U$ into edges of $\cA$ gives a candidate tuple whose sum lies within $h/2$ of $Z$, hence inside the interval. These tuples are distinct because different edges do not share a candidate. Their contribution is exactly the nonzero coefficient of $z_U$ in $f_*^d$, since $P_d=1$. Thus \eqref{eq:test} requires another ordered tuple $(y_1,\ldots,y_d)$, not on that list, with
+\[
+                          \sum_j y_j=X_U+c+O(h).
+\]
+Select one by any fixed rule. The second consequence in the first subsection supplies, after restriction, a fixed partition into edges $I'_j$ and deterministic offsets $c'_j$ with $y_j=X_{I'_j}+c'_j+O(h)$. If a new edge already belongs to $\cA$, apply the first comparison with both offsets on its list and a sufficiently large fixed tolerance. These new lists are fixed for each $R$ before making the estimate in the original sample law. Its exceptional probability is negligible compared with the retained large event. Thus on a large subevent every reused edge has exactly its old candidate. If all edges were reused the chosen tuple would be on the list, a contradiction. Otherwise a new edge can be adjoined to $\cA$ on the same large subevent, contradicting maximality.
+
+This proves Theorem~\ref{thm:real}, hence Theorem~\ref{thm:local}, and completes the proof of Theorem~\ref{thm:main}.\hfill$\square$
+
+\section*{Formal verification}
+The companion Lean 4.35.0 project proves Theorems~\ref{thm:main}, \ref{thm:local} and~\ref{thm:real}. The two entry points are \texttt{Growth/Theorems.lean} and \texttt{Step/Discontinuities.lean}. In \texttt{BPP.digit\_mismatches} the order of quantifiers is explicit. The eventual threshold in $N$ precedes the choice of $r$. Index $i$ in \texttt{BPlus.Residual.digit} denotes the $(i+1)$st fractional digit. The declaration \texttt{BPP.polynomial\_shifts\_verified} accepts a real algebraic irrational and an integer base at least two. The declarations \texttt{BPP.degree\_only}, \texttt{BPP.quadratic\_verified}, \texttt{BPP.sqrtTwo\_verified} and \texttt{BPP.subpolynomial} record the stated consequences.
+
+\paragraph{Arithmetic.}
+The declaration \texttt{BPP.depthBound} proves Lemma~\ref{lem:depth}. The formal proof of the prime estimate removes the fixed set of primes satisfying $v_p(b^{p-1}-1)>(\log p+1)^3$. On each dyadic block this set contributes $O_b(Y/\log Y)$ to the sum of $\log p$. Hence its deletion preserves the Chebyshev density. Taking $L^2<p\le R/L^5$ gives weight $(\rho+o(1))L$. The arithmetic reduction uses the special grid $B=q^{100k}$ after resampling.
+
+\paragraph{The finite proof.}
+The digit argument uses \texttt{BPP.word\_bound}, the case $q=p^{d!}$ with $P$ squarefree and $B\ge q^{100k}$. In the formal power series implementation, a step is represented by its first differences, with zero as the left value at the origin. Multiplying the evaluated series by $\sum_{i\ge0}X^i$ recovers cell values. This explains the count of nonzero coefficients in the formal statement.
+
+The proof constructs the cut models in \texttt{LocalProof.Encoding.supply}. All cuts share one retained sample. A decoder loss $R^{o(1)}$ suffices in this proof. The formal construction allows each cut function to depend on the whole of its own output coordinate. After the remainder bins are fixed, the other rows' prefix values and one observed bin confine the early input sum to an interval of length $O(H_i)$. Counting the other rows' possibilities and applying the early-sum estimate gives the required bin mass. This route to \texttt{BPP.Project.refined} avoids a dependence on nested prefix labels. The matching contradiction then excludes the finite words. The finite proof requires no prior zero-set estimate for periodic steps.
+
+\paragraph{Uniformity in the integer period.}
+The written proof first establishes Theorem~\ref{thm:real} and then specializes it to a grid. Lean proves the grid estimate directly and uses it to obtain the real statement. We describe the latter deduction to make the independence of the two arguments explicit.
+
+The finite proof first gives \texttt{BPP.free\_period} for $q\ge\ell=\max\{(d+1)^4,10d\}$. The scale comparisons use this lower bound on $q$ independently of the lower bound on the characteristic. The argument requires no squarefreeness assumption on $P$. To cover every integer $q\ge4$, suppose that the residual bound in Theorem~\ref{thm:local} holds with $J(w)\le k^a$. Set
+\[
+ j=\lfloor k/(4\ell)\rfloor,\qquad Q=q^\ell,\qquad
+ s=100k+4-\ell(100j+4),\qquad D=Bq^s .
+\]
+For large $k$ we have $s\ge50k$, $D\ge Q^{100j}$ and $DQ^{100j+4}=Bq^{100k+4}$. In the new word, put zero below $D$ and copy $g$ on $[D,DQ)$. Its $Q$-periodic extension agrees with $g$ from $D$ onwards. Its initial word has at most $\ell(1+J(w))\le m=k^{a+1}$ changes, by counting separately in the $\ell$ consecutive blocks.
+
+Both extended words have at most $H=(100k+4)(m+2)$ changes up to the common endpoint. The original residual count is at most $Bq^{50k}\le D$. Changing at most $D$ entries raises the bound to
+\[
+ D\bigl(1+(d+1)d(1+H)^d\bigr)\le DQ^{50j}
+\]
+by the discrete form of \eqref{eq:arith-stability}. The last inequality holds uniformly since $Q\ge4$ and $j$ grows linearly with $k$. Applying the large-period result with exponent $2(a+1)$ contradicts $m\le j^{2(a+1)}$. This proves \texttt{BPP.all\_period}.
+
+\paragraph{Rational specialization of real jumps.}
+Write $J=100R$, $T=q^4$, and let $S$ be the actual jump set on $[1,q)$. On $[0,T)$ the cutoff admits a finite representation $A=\sum_{x\ge0}a_x e_x$. Indeed, mark the points $q^{i-J}u$ for $u\in S\cup\{1\}$ and $0\le i\le J+4$. Between consecutive marks the function is constant, taking the value at the left endpoint. Successive differences give the coefficients. The formal results \texttt{RealStep.cutoff\_spec} and \texttt{RealStep.residual\_eq} give existence and independence of this representation. In a product the summand with first position $x$ uses the second factor at $t-x$. Nonnegative positions therefore make the tail at $T$ irrelevant.
+
+Put $v=\|P(A)\|_T$. Form a finite set $E$ containing $0,1,T$, the marks, the supports of $A$ and $P(A)$, and both $v$ and $q^{-50R}$. There is a $\mathbb Q$-linear map $L\colon\mathbb R\to\mathbb Q$ fixing $1$ and strictly increasing on $E$. To see this, approximate the elements of a rational basis of the span of $E$ by rational numbers. The induced maps converge pointwise to the identity on that span. All strict comparisons in $E$ eventually hold, and division by the positive image of $1$ normalizes the map. Extend it linearly to $\mathbb R$.
+
+In the group algebra on $\mathbb R$, let $L_*$ send the atom at $x$ to the atom at $L(x)$. All positions used here stay nonnegative since $0\in E$. Additivity gives $P(L_*A)=L_*P(A)$. The order on the marked support preserves each partial sum of jump weights. Thus the nonzero cells of $P(A)$ correspond to those of its image, and summing their lengths gives
+\[
+ \|P(L_*A)\|_T=L(v)\le L(q^{-50R})=q^{-50R}.
+\]
+The comparison follows from the two lengths in $E$ and remains valid at equality. No uniform lower bound on the spacing of the jumps is used.
+
+Choose a common denominator $B\ge q^J$ for $L(E)$. A mark $q^{i-J}u$ now has index $q^i B L(u)$ on the grid of mesh $1/(Bq^J)$. Begin with zero below $B$. At each mark $B L(u)$ of the first block, assign $f(u)$ up to the next mark or the end of the block. Its dilation reproduces $L_*A$ on every cell. The word has at most $|S|+1$ changes, allowing for the start at $1$. On this grid the product of atoms is addition of their indices. Thus the residual count is exactly $Bq^J\|P(L_*A)\|_T$. This is the reduction in \texttt{RealStep.reduce\_real}. The finite theorem with exponent $a+1$ gives $R^{a+1}<|S|+1$, hence $|S|>R^a$ for $R\ge2$. The final declaration is \texttt{RealStep.real\_jumps}.
+
+The equivalent formulation \texttt{RealStep.real\_jump\_estimate} uses ordinary right continuity on $(0,\infty)$ and counts discontinuities on $[1,q)$. For a discrete target, right continuity means constancy on some right neighborhood. A discontinuity then occurs exactly when every left neighborhood contains a different value. This also applies at the seam.
+
+\subsection*{Quantitative bounds in the written argument}
+
+We record the links between the two proofs. The digit theorem uses the finite construction above. Separate Lean statements retain the following estimates with their original parameters.
+
+\paragraph{Prime selection and stability.}
+For $L=\log R$, the window $R^\kappa<p\le R/L^5$ has weight $(\rho(1-\kappa)+o(1))L$. In \texttt{SharpArith.surviving\_mass}, any fixed $c<\rho(1-\kappa)-\delta/C$ gives surviving weight at least $cL$, uniformly for $\log r\le\delta R$. The losses are $O_{b,\kappa}(1)$ and $L\log r/(CR)$. Both the cell count and the real length admit the factor $d^2(1+m)^d$ in \eqref{eq:arith-stability}. Under the bounds of the cutoff argument, \texttt{SharpArith.cutoff\_volume} gives $q^{50k}\|P(f_*)\|_{q^4}\le1/R$ eventually.
+
+\paragraph{Uniform bounds for sums.}
+The coordinate restriction in \texttt{SharpPass.coordinate} allows a weighted finite sample space. The same subset works for one copy and two independent copies whenever the corresponding thinness hypotheses hold. For Lemma~\ref{lem:decode}, suppose $|A_i|\le R^D$ with $D$ a positive integer. Take an integer $m\ge C$ with $m>2C_0$. The finite version \texttt{SharpColor.exact\_rate} uses a uniform deletion fraction $F$ for distance bands of ratio $R^{3D+2}$. For large $R$ the discarded fraction and the number of remaining tuples per interval are bounded respectively by
+\[
+        2k^2\log(R^D) R^{1/4} F,\qquad m^k k^{16kD}.
+\]
+Thus $F=R^{-1+o(1)}$ suffices for the stated deletion rate. The bound on the number of tuples is independent of the sequence. The checks for Section~\ref{sec:rows} include the full fiber denominator in (3), the lower bound $\alpha^{3^m}/2$ for the retained grids in the notation of that section, and the prefix identities $z_{ji}=d_{ji}-d_{j,i-1}$.
+
+\paragraph{Matching and resolution.}
+The declaration \texttt{SharpRows.squarefree} permits characteristic zero or characteristic greater than $d^{2^{r-1}}$. In \texttt{SharpScale.sequence} the choice of $\sigma$ and the sequence precedes the choice of $n,K$. The finite construction gives
+\[
+         \ell Q'\le |S|\le(100R+5)(Q+1).
+\]
+In particular $\log_R|S|\to 1+\sigma$. The argument uses the residual bound and the extremal property of $\sigma$ directly. The label estimates in \texttt{SharpLabels} allow repetitions of the same location under different labels. Given the size and concentration bounds of Section~\ref{sec:finish}, \texttt{SharpCompare.fine\_comparisons} bounds the probability of the union of the four exceptional events by $R^{-1+\varepsilon}$ for each fixed $\varepsilon>0$ and all sufficiently large $R$.
+
+\paragraph{Scope.}
+The quantitative comparison with \cite{BE} is separate from the proof. Lean checks the numerical deduction from the tail and growth inequalities. The application of the external Diophantine approximation theorem remains a literature comparison. We use the \href{https://github.com/TauCetiProject/TauCeti/tree/6fd84cbc74084d147208a4cfa7e08b9ea6c1c907}{Tau Ceti} formalization of Chebotarev density. The archive contains the proof sources, pinned mathlib revision, port records, a declaration audit and instructions for kernel replay. The only logical axioms reported for the conclusions are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\section*{Checks, scope and provenance}
+The weaker shift range in \cite{Draft} can be recovered without the determinant estimate. In Section~\ref{sec:arithmetic} stop the prime interval at $\sqrt R/L$. Its weight is $(\rho(1/2-\kappa)+o(1))L$. The bound $p v_p(b^{p-1}-1)\le p(p-1)\log b/\log p=o(R/L)$ replaces the depth exclusion. Take $C>\delta/(\rho(1/2-\kappa))$ and let $\kappa$ approach zero in the choice of the constants. The remaining estimates are unchanged.
+
+The local proof is an alternative derivation within the framework of Moenius \cite{M2}. Proving its ingredients here does not establish independent discovery of the framework. For the earlier quadratic result at fixed shifts see \cite{Cai}. The general proof here does not use its jump estimate. The stronger shift range is presented for scrutiny without a priority claim.
+
+\paragraph{AI disclosure.}
+OpenAI Codex and multiple AI agents produced this research draft, developed the arguments and carried out internal cross-checks. The agents also developed the Lean proofs, including the real jump reduction and the separate quantitative lemmas, and surveyed the literature. Independent human peer review has not been established.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{Cai} E.~Cai, \emph{A Lean-verified bound for digit changes of quadratic irrationals}, \href{https://hexagonmath.org/2612.04144v2}{Hexagon 2612.04144v2}, 2026.
+\bibitem{Draft} E.~Cai, \emph{Uniform bounds for digit mismatches of algebraic irrationals under growing shifts}, working draft, December 2026.
+\bibitem{Jaswal} M.~Jaswal, \emph{The largest prime factor of $a^n-b^n$ exceeds $n^{3/2-\varepsilon}$ for almost all $n$}, 2026. \href{https://arxiv.org/abs/2612.21348}{arXiv:2612.21348}. \href{https://doi.org/10.5281/zenodo.24883721}{Zenodo 24883721}. \href{https://manvirjaswal.github.io/papers/largest-prime-factor/}{Author's version}.
+\bibitem{Cheb} H.~Lenstra, \href{https://websites.math.leidenuniv.nl/algebra/Lenstra-Chebotarev.pdf}{\emph{The Chebotarev density theorem}}, lecture notes, Leiden University, Sections 2--3.
+\bibitem{M1} M.~Moenius, \emph{Digit changes and ones in expansions of algebraic irrationals}, 2026. \href{https://doi.org/10.5281/zenodo.25216055}{Zenodo 25216055}.
+\bibitem{M2} M.~Moenius, \emph{Algebraic irrationals have superpolylogarithmically many digit changes}, version 2, 2026. \href{https://doi.org/10.5281/zenodo.25284858}{Zenodo 25284858}. \href{https://github.com/doubleMcyber/superpoly-digit-changes/blob/d3c8806b194e6f2b995e23643ce1988ebaa50db7/paper/paper.tex}{Source}.
+\bibitem{BE} Y.~Bugeaud and J.-H.~Evertse, \href{https://doi.org/10.4064/aa133-3-3}{\emph{On two notions of complexity of algebraic numbers}}, Acta Arith.~\textbf{133} (2008), 221--250. \href{https://arxiv.org/abs/0709.1560}{arXiv:0709.1560}.
+\bibitem{Anderson} C.~Anderson, \href{https://github.com/eldernos/MathematicsResearch/blob/c4cac31130434e490ffc1970884824e136cd8652/reviews/phase68/C/Projection.md}{\emph{An Eisenstein relation after a polynomial change of variable}} and \href{https://github.com/eldernos/MathematicsResearch/blob/c4cac31130434e490ffc1970884824e136cd8652/reviews/phase68/B/State-cost.md}{\emph{How often a finite-state predictor must err on a quadratic irrational}}, public research notes, Phase~68, GitHub, revision \texttt{c4cac31}, consulted 23 December 2026.
+
+\end{thebibliography}
+\end{document}
