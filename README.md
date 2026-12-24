@@ -4,6 +4,8 @@
 
 [English PDF](preprints/digit-changes/digit-changes.pdf) · [中文 PDF](preprints/digit-changes/digit-changes-zh.pdf) · [LaTeX sources](preprints/digit-changes) · [Lean statements](lean/DigitChanges.lean) · [Reproduce](lean/README.md) · [Cite](preprints/digit-changes/citation.bib)
 
+**Related preprint** · [Digit mismatches of algebraic irrationals under polynomial shifts](preprints/polynomial-shifts) · [English PDF](preprints/polynomial-shifts/polynomial-shifts.pdf)
+
 **Correction to v1.** Two earlier preprints by Marlon Moenius were missing from the first version. [The first](https://doi.org/10.5281/zenodo.25216055) develops related convolution and path-counting arguments. [The second](https://doi.org/10.5281/zenodo.25284858) gives a stronger digit bound, including the signed estimate via Section 1.1. This paper presents a direct proof in the quadratic case and verifies the bound in Lean 4.
 
 How often do consecutive digits of √2 change? For example, the digits in a run of nines are all nonzero, but no adjacent pair inside the run changes. This paper counts changes directly. It also compares digits separated by any fixed positive gap.
